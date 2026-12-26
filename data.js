@@ -182,7 +182,9 @@ const RX = {};
   };
   const hit = (v, t) => { if (!t) return false; const n = parseFloat(t.slice(1)); return t[0] === '≤' ? v <= n : t[0] === '≥' ? v >= n : t[0] === '<' ? v < n : v > n; };
   /* Turn one stored row into everything the screen needs. */
-  const read = (r, rep) => {
+  /* A number the reader is unsure of is shown, but never called high or low until someone confirms it. */
+  const read = (r, rep) => { const o = read0(r, rep); if (r.hold && o.x) { o.hc = o.crit || ''; o.crit = ''; o.st = 'ask'; o.c = null; o.near = false; delete o.band; } return o; };
+  const read0 = (r, rep) => {
     const k = keyOf(r.n, r.s), x = value(r.v), adult = !(rep.age !== '' && rep.age != null && +rep.age < 18);
     const w = k ? null : where(String(r.n || ''), r.s), g0 = k ? C[k][1] : w[0], o = { ...r, k, x, g: g0, org: k ? G[g0][1] : w[1], what: k ? C[k][5] : w[2], name: k ? C[k][0] : r.n, src: '', rg: null, st: 'text' };
     if (!x) { o.st = /^(a|abn|abnormal|h|l|hh|ll|\*)$/i.test((r.f || '').trim()) ? 'flag' : 'text'; return o; }
@@ -212,19 +214,19 @@ const RX = {};
   /* Problems worth a human look before anything is shown. */
   const checks = (rows, srcText) => {
     const flat = s => clean(s).toLowerCase().replace(/\s+/g, ' '), T = srcText ? flat(srcText) : '';
-    const R = rows.map(r => ({ ...read(r, { sex: '', age: '' }), is: [] }));
+    const R = rows.map(r => ({ ...read0(r, { sex: '', age: '' }), is: [], soft: 0 }));
     R.forEach((o, i) => {
       const r = rows[i];
       if (!String(r.n || '').trim()) o.is.push('Name is missing.');
       if (!String(r.v || '').trim()) o.is.push('Value is missing.');
-      if (r.r && !range(r.r)) o.is.push('This range could not be read as one low and high limit, so it will not be used.');
+      if (r.r && !range(r.r) && ++o.soft) o.is.push('This range could not be read as one low and high limit, so it will not be used.');
       if (T && r.q) {
         const q = flat(r.q);
         if (!T.includes(q)) o.is.push('The quoted line was not found word for word in your report.');
         else if (!q.replace(/[,\s]/g, '.').includes(flat(r.v).replace(/[,\s]/g, '.'))) o.is.push('This value is not in the quoted line.');
       }
       if (r.dbl) o.is.push(r.dbl);
-      if (o.k && o.x && o.c == null && !(o.g === 'blood' && unit(r.u) === '%')) o.is.push(r.u ? 'This unit is not recognised, so safety checks are off for this line.' : 'Add the unit. Without it, safety checks are off for this line.');
+      if (o.k && o.x && o.c == null && !(o.g === 'blood' && unit(r.u) === '%') && ++o.soft) o.is.push(r.u ? 'This unit is not recognised, so safety checks are off for this line.' : 'Add the unit. Without it, safety checks are off for this line.');
       if (o.x && o.rg && o.src === 'lab') {
         const f = /^(h|hh|high|l|ll|low)$/i.test((r.f || '').trim()) ? r.f.trim()[0].toLowerCase() : '';
         const m = { high: 'h', low: 'l', in: '' }[place(o.x, o.rg)];
