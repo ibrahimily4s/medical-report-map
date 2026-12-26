@@ -89,19 +89,44 @@
   const famNotes = (H, R) => { const s = k => RX.pick(R)(k)?.st, c = k => RX.pick(R)(k)?.c, N = []; const has = k => H.includes(k); if (has('heart') && (s('ldl') === 'high' || s('lpa') === 'high')) N.push('Early heart disease in the family makes the cholesterol result matter more.'); if (has('chol') && c('ldl') >= 160) N.push('High LDL with a family history of very high cholesterol: ask about familial hypercholesterolemia.'); if (has('dm') && (c('a1c') >= 5.7 || c('gluf') >= 100)) N.push('Diabetes in the family raises the chance that this sugar result progresses.'); if (has('colon') && (s('ferr') === 'low' || s('hgb') === 'low')) N.push('Low iron or low hemoglobin with bowel cancer in the family should be mentioned to the doctor promptly.'); if (has('thal') && s('mcv') === 'low') N.push('Small red cells can come from thalassemia trait. Mention this before taking iron long term.'); if (has('thy') && (s('tsh') === 'high' || s('tsh') === 'low')) N.push('Thyroid disease in the family fits with checking thyroid antibodies.'); if (has('kid') && (s('crea') === 'high' || c('uacr') >= 30 || c('egfr') < 60)) N.push('Kidney disease in the family makes this kidney result worth repeating.'); return N; };
   /* Reads lab table lines without AI. Anything unclear is left out for the person to add. */
   const parse = t => {
-    const out = [], RG = /(\d[\d,]*\.?\d*\s*(?:-|to)\s*\d[\d,]*\.?\d*)|((?:≤|≥|<|>)\s*\d[\d,]*\.?\d*)/i, FL = /(^|\s)(HH|LL|H|L|High|Low|Abnormal)(?=\s|$)/;
+    const out = [], skip = parse.skipped = [], RG = /(\d[\d,]*\.?\d*\s*(?:-|to)\s*\d[\d,]*\.?\d*)|((?:≤|≥|<|>)\s*\d[\d,]*\.?\d*)/i, FL = /(^|\s)(HH|LL|H|L|High|Low|Abnormal)(?=\s|$)/;
     for (const raw of String(t).split(/\r?\n/)) {
-      const line = RX.clean(raw).replace(/[\t|]+/g, '  ').replace(/\s+/g, ' ').trim(); if (!line || line.length > 220) continue;
+      const line = RX.clean(raw).replace(/\bA(?:l|I|i|\|)c\b/g, 'A1c').replace(/[\t|]+/g, '  ').replace(/\s+/g, ' ').trim(); if (!line || line.length > 220) continue;
       const W = line.split(' '); let k = '', n = 0; for (let i = Math.min(7, W.length - 1); i > 0; i--) { const c = RX.keyOf(W.slice(0, i).join(' ')); if (c) { k = c; n = i; break; } }
       if (!n) { n = W.findIndex((w, i) => i > 0 && /^[<>≤≥]?\d[\d,]*\.?\d*$/.test(w)); if (n < 1 || !/[a-z]{2}/i.test(W[0])) continue; }
-      let rest = W.slice(n).join(' ').replace(/^:\s*/, ''); const v = rest.match(/^([<>≤≥]?\s*\d[\d,]*\.?\d*)(?=\s|$|[a-z%])/i); if (!v) continue; rest = ' ' + rest.slice(v[0].length) + ' ';
+      const lose = () => { if ((k || RG.test(line)) && /\d/.test(line) && !/phone|fax|page|collect|report(ed)? |date|\bage\b|address|suite|zip|npi/i.test(line)) skip.push(raw.trim()); };
+      let rest = W.slice(n).join(' ').replace(/^:\s*/, ''); const v = rest.match(/^([<>≤≥]?\s*\d[\d,]*\.?\d*)(?=\s|$|[a-z%])/i); if (!v) { lose(); continue; } rest = ' ' + rest.slice(v[0].length) + ' ';
       const f = rest.match(FL); if (f) rest = rest.replace(FL, ' '); let u = ''; const toks = rest.trim().split(' ').filter(Boolean);
       if (k) u = toks.find(x => RX.C[k][2][RX.unit(x)] != null) || ''; if (!u) u = toks.find(x => /^(%|[a-zµμ0-9*^().]*[a-zµμ][a-zµμ0-9*^().]*\/[a-zµμ0-9.*^()/]+|fL|pg)$/i.test(x)) || '';
-      if (u) rest = rest.replace(u, ' '); const g = rest.match(RG); if (!g && !(k && u)) continue; if (!k && !(g && u)) continue;
+      if (u) rest = rest.replace(u, ' '); const g = rest.match(RG); if ((!g && !(k && u)) || (!k && !(g && u))) { lose(); continue; }
       out.push({ n: W.slice(0, n).join(' ').replace(/:$/, ''), v: v[1].replace(/\s/g, ''), u, r: g ? g[0].trim() : '', f: f ? f[2] : '', s: /urine/i.test(line) ? 'urine' : 'blood', q: raw.trim() });
     }
     return out;
   };
-  Object.assign(RX, { parse, MED, med, medCheck, gaps, RCV, change, fhir, ics, FAM, famNotes });
+  /* Date, age, sex and kind of report. Left blank whenever it is not certain. */
+  const MON = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+  const about = t => {
+    const L = String(t).replace(/(date of birth|birth ?date|\bdob\b)\D{0,12}(\d[\d/.-]*|[a-z]{3,9} \d{1,2},? \d{4})/gi, ' ').split(/\r?\n/), p = v => String(v).padStart(2, '0'); let date = '';
+    const get = l => { let m = l.match(/\b(20\d\d)-(\d\d)-(\d\d)\b/); if (m) return m[0]; m = l.match(/\b([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d\d)\b/i); if (m && MON.includes(m[1].toLowerCase())) return m[3] + '-' + p(MON.indexOf(m[1].toLowerCase()) + 1) + '-' + p(m[2]); m = l.match(/\b(\d{1,2})[\s-]([a-z]{3})[a-z]*[\s,-]+(20\d\d)\b/i); if (m && MON.includes(m[2].toLowerCase())) return m[3] + '-' + p(MON.indexOf(m[2].toLowerCase()) + 1) + '-' + p(m[1]); m = l.match(/\b(\d{1,2})[/.](\d{1,2})[/.](20\d\d)\b/); if (m) { const a = +m[1], b = +m[2]; if (a > 12 && b <= 12) return m[3] + '-' + p(b) + '-' + p(a); if (b > 12 && a <= 12) return m[3] + '-' + p(a) + '-' + p(b); } return ''; };
+    for (const l of [...L.filter(l => /collect|drawn|exam date|date of (exam|service|test|study)/i.test(l)), ...L]) { date = get(l); if (date) break; }
+    const T = L.join('\n'), a = T.match(/\bage\b\s*[:/-]?\s*(\d{1,3})\b/i) || T.match(/\b(\d{1,3})\s*(?:years?|yrs?|y\/?o)\b/i), s = T.match(/\b(?:sex|gender)\b\s*[:/-]?\s*(female|male|f|m)\b/i), im = T.match(/\b(ultrasound|sonogram|CT|MRI|X-?ray|radiograph|mammogra(?:m|phy)|echocardiogram|endoscopy|colonoscopy|biopsy|pathology)\b/i);
+    const head = im && L.map(l => l.trim()).find(l => l.length < 70 && new RegExp(im[1], 'i').test(l) && !/[.;]$/.test(l));
+    return { date, age: a && +a[1] > 0 && +a[1] < 120 ? +a[1] : '', sex: s ? (/^f/i.test(s[1]) ? 'F' : 'M') : '', imaging: !!im && /finding|impression|technique|conclusion/i.test(T), title: head ? head.replace(/^(exam(ination)?|study|procedure)\s*:?\s*/i, '') : '' };
+  };
+  /* Splits a written imaging report into findings. Anything not clearly normal is marked to discuss. */
+  const ORG = [['gallbladder', /gall ?bladder|cholecyst/i], ['bladder', /\burinary bladder|\bbladder/i], ['liver', /\bliver|hepatic(?! flexure)|hepato/i], ['kidneys', /kidney|\brenal/i], ['pancreas', /pancrea/i], ['spleen', /spleen|splen/i], ['thyroid', /thyroid/i], ['lungs', /\blungs?\b|pulmonary(?! (artery|vein|valve))|pleural|lobe opacity/i], ['heart', /\bheart|cardiac|ventric|atri(um|al)|valve|coronary/i], ['uterus', /uter(us|ine)|ovar(y|ies|ian)|endometri|cervix|adnex/i], ['prostate', /prostat/i], ['breast', /breast/i], ['stomach', /stomach|gastric/i], ['bowel', /bowel|colon|appendi|rect(um|al)|duoden/i], ['brain', /brain|cerebr|intracranial|cerebell/i], ['vessels', /aort|\bvein|arter(y|ies|ial)/i], ['joints', /joint|menisc|cartilage|knee/i], ['bones', /\bbones?\b|fractur|osseous|vertebra|femur|hip\b/i]];
+  const ABN = /cyst|stone|calcul|lithiasis|polyp|nodul|mass|lesion|tumou?r|neoplas|carcinom|metasta|steatosis|fatty|echogenic|dilat|hydroneph|stenos|narrow|plaque|calcif|thromb|embol|clot|consolidat|opacit|pneumon|atelecta|infiltrat|effusion|ascites|fluid|enlarg|megaly|itis\b|inflam|edema|thicken|fibros|scar|cirrho|fractur|tear|hernia|divertic|abnormal|suspicious|irregular|indeterminate|increased|decreased|reduced|mild|moderate|severe|possible|probable|cannot exclude|recommend|follow/i;
+  const narr = t => {
+    const S = String(t).replace(/\r/g, '').split(/\n\s*\n|\n(?=[A-Z][A-Za-z ]{2,24}:)/).flatMap(b => b.replace(/\s*\n\s*/g, ' ').split(/(?<=[.;])\s+(?=[A-Z0-9])/)), out = []; let sec = '';
+    for (let q of S) {
+      q = q.trim(); const h = q.match(/^(indication|history|clinical\w*|technique|comparison|exam\w*|procedure|findings?|impression|conclusion|patient\w*|referring\w*)\b[^:]{0,20}:\s*/i); if (h) { sec = h[1].toLowerCase(); q = q.slice(h[0].length).trim(); } q = q.replace(/^\d+[.)]\s+/, '');
+      if (!q || q.length < 12 || q.length > 500 || !/^(find|impr|conc)/.test(sec)) continue; const o = ORG.find(x => x[1].test(q)); if (!o) continue;
+      const rest = RX.clean(q).replace(/\b(no|without|negative for|free of)\b.*?(?=[.;]|\bbut\b|\bhowever\b|\balthough\b|\bexcept\b|$)/gi, ' '), neg = rest !== RX.clean(q);
+      const ok = !ABN.test(rest) && (/\b(normal|unremarkable|clear|patent|intact)\b/i.test(rest) || (neg && !/\d\s*(mm|cm)\b/i.test(q))); const both = /\bboth\b|bilateral|\bkidneys\b|\blungs\b/i.test(q), l = /\bleft\b/i.test(q), r = /\bright\b/i.test(q);
+      out.push({ o: o[0], side: l && r ? 'both' : l ? 'left' : r ? 'right' : both ? 'both' : '', ok, q, p: '' });
+    }
+    return out;
+  };
+  Object.assign(RX, { about, narr, parse, MED, med, medCheck, gaps, RCV, change, fhir, ics, FAM, famNotes });
   if (typeof module !== 'undefined') module.exports = RX;
 }
