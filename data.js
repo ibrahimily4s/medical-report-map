@@ -76,7 +76,8 @@ const RX = {};
     blood: ['Blood cells', 'marrow'], iron: ['Iron and B vitamins', 'marrow'], sugar: ['Blood sugar', 'pancreas'],
     lipid: ['Cholesterol and arteries', 'heart'], heart: ['Heart and muscle', 'heart'], liver: ['Liver', 'liver'],
     kidney: ['Kidneys', 'kidneys'], salts: ['Salts and minerals', 'vessels'], thyroid: ['Thyroid', 'thyroid'],
-    bone: ['Bone health', 'bones'], inflam: ['Inflammation', 'spleen'], clot: ['Clotting', 'vessels'], other: ['Other results', '']
+    bone: ['Bone health', 'bones'], inflam: ['Inflammation', 'spleen'], clot: ['Clotting', 'vessels'],
+    urine: ['Urine test', 'bladder'], horm: ['Hormones', 'brain'], infect: ['Infection tests', 'spleen'], gut: ['Digestion', 'bowel'], pros: ['Prostate', 'prostate'], vit: ['Vitamins and minerals', 'vessels'], mark: ['Marker tests', 'vessels'], other: ['Other results', 'vessels']
   };
   /* Values labs phone through. Canonical units, adults. Published lists: Mayo Clinic Laboratories, University of Iowa. */
   const CRIT = { na: ['≤120', '≥160'], k: ['<2.8', '>6.2'], ca: ['≤6.5', '≥13'], glu: ['<50', '>450'], gluf: ['<50', '>450'], hgb: ['≤6', '≥20'], plt: ['≤40', '≥1000'], wbc: ['', '≥100'], neut: ['≤0.5', ''], inr: ['', '≥5'] };
@@ -87,6 +88,35 @@ const RX = {};
     uacr: [[0, 30, 'A1'], [30, 300.0001, 'A2'], [300.0001, 1e6, 'A3'], 'KDIGO'],
     hscrp: [[0, 1, 'Low risk'], [1, 3.0001, 'Average risk'], [3.0001, 1e4, 'High risk'], 'ABIM']
   };
+  /* Tests without a full entry: [name pattern, group, organ, what it is]. First match wins. */
+  const WHERE = [
+    [/\bpsa\b|prostate.?specific/i, 'pros', 'prostate', 'A protein made by the prostate. It can rise with age, an enlarged gland, infection or cancer, so it is read together with an exam.'],
+    [/insulin|c.?peptide|homa|fructosamine|average glucose|\beag\b|amylase|glucose|sugar/i, 'sugar', 'pancreas', 'Shows how the pancreas and your body handle sugar and food.'],
+    [/hepatitis|hbs|\bhcv|\bhbv|\bhav\b|anti.?hb/i, 'infect', 'liver', 'Checks for a virus that infects the liver, or for protection from a vaccine.'],
+    [/pylori/i, 'gut', 'stomach', 'Checks for a stomach germ that can cause ulcers.'],
+    [/transglutaminase|\bttg\b|gliadin|endomysial|celiac|calprotectin|elastase|stool|fecal|faecal|\bfit\b/i, 'gut', 'bowel', 'Looks at how your gut is working, or for signs of irritation there.'],
+    [/parathyroid|\bpth\b/i, 'bone', 'thyroid', 'Made by four tiny glands behind the thyroid. It controls calcium.'],
+    [/thyro|\btpo\b|\btsi\b|\btrab\b|\bt3\b|\bt4\b/i, 'thyroid', 'thyroid', 'Looks at your thyroid gland, or at antibodies that affect it.'],
+    [/cortisol|dhea|aldosterone|renin|metaneph/i, 'horm', 'kidneys', 'Linked to the adrenal glands, which sit on top of the kidneys and help control stress, salt and blood pressure.'],
+    [/estradiol|estrogen|progesterone|\bamh\b|mullerian|\bhcg\b|pregnan/i, 'horm', 'uterus', 'A hormone linked to the ovaries, womb or pregnancy.'],
+    [/\blh\b|luteini|\bfsh\b|follicle|prolactin|\bacth\b|\bigf|growth hormone/i, 'horm', 'brain', 'Linked to the pituitary, a small gland under the brain that directs other glands.'],
+    [/testosterone|\bshbg\b|androgen/i, 'horm', 'vessels', 'A sex hormone carried in your blood. It changes with age and time of day.'],
+    [/ca.?125/i, 'mark', 'uterus', 'A marker doctors sometimes follow over time. Many harmless conditions can raise it.'], [/ca.?19.?9/i, 'mark', 'pancreas', 'A marker doctors sometimes follow over time. Many harmless conditions can raise it.'], [/ca.?15.?3|ca.?27/i, 'mark', 'breast', 'A marker doctors sometimes follow over time. Many harmless conditions can raise it.'], [/\bcea\b|carcinoembry/i, 'mark', 'bowel', 'A marker doctors sometimes follow over time. Smoking and harmless conditions can raise it.'], [/\bafp\b|fetoprotein/i, 'mark', 'liver', 'A marker linked to the liver, and to pregnancy.'],
+    [/homocyst|non.?hdl|vldl|chol|\bapo|ldl|hdl|lipid/i, 'lipid', 'heart', 'Part of the picture of fats in your blood and your artery health.'],
+    [/ck.?mb|probnp|natriuretic|myoglobin|troponin/i, 'heart', 'heart', 'Shows strain on, or injury to, heart muscle.'],
+    [/bilirubin|globulin|a\/g|ammonia|alanine|aspartate|alk|gamma/i, 'liver', 'liver', 'Part of the picture of how your liver is working.'],
+    [/rheumatoid|\brf\b|\bccp\b|citrull|hla.?b27/i, 'inflam', 'joints', 'Looks for antibodies linked to joint inflammation. It can be positive in people without disease.'],
+    [/\bana\b|antinuclear|dsdna|complement|\bc3\b|\bc4\b|procalcitonin|interleukin|\banca\b/i, 'inflam', 'spleen', 'Looks at how your immune system is behaving.'],
+    [/specific gravity|ketone|nitrite|leuk\w* esterase|urobilin|epithelial|bacteria|\bcasts?\b|crystal|mucus|urine|urinal|pus cells|clarity|appearance|colou?r\b/i, 'urine', 'bladder', 'Part of a urine test. It can point to infection, dehydration, or kidney and sugar problems.'],
+    [/bun.?\/|cystatin|\burea\b|microalbumin|creat/i, 'kidney', 'kidneys', 'Part of the picture of how well your kidneys filter.'],
+    [/neutro|lympho|mono(cyte|s)\b|eosino|baso|\bband|blast|granul|nrbc|retic|\bmpv\b|\bpdw\b|sickle|electrophoresis|h(a)?emoglobin|blood (group|type)|\babo\b|\brh\b|platelet|\bcells?\b/i, 'blood', 'marrow', 'Part of the picture of your blood cells, which are made in bone marrow.'],
+    [/prothrombin|\bpt\b|ptt|fibrinogen|factor|protein [cs]\b|antithrombin/i, 'clot', 'vessels', 'Shows how your blood clots.'],
+    [/transferrin|\biron\b|uibc/i, 'iron', 'marrow', 'Part of the picture of your iron.'],
+    [/hiv|syphil|\brpr\b|trepon|covid|sars|influenza|dengue|malaria|widal|typh|\big[gmae]\b|immunoglob|\bebv\b|\bcmv\b|lyme|chlamyd|gonorr|tubercul|quantiferon|rubella|varicella|measles|herpes|culture|toxoplas/i, 'infect', 'spleen', 'Checks for an infection, or for your body’s defence against one.'],
+    [/osmol|anion|lactate|lactic|chloride|sodium|potassium|calcium/i, 'salts', 'vessels', 'Part of the balance of salts and acids in your blood.'],
+    [/vitamin|zinc|copper|selenium|\blead\b|manganese|chromium|carotene/i, 'vit', 'vessels', 'A vitamin or mineral carried in your blood.']
+  ];
+  const where = (n, s) => { if (/urine/i.test(s || '') && !/creat|albumin/i.test(n)) return ['urine', 'bladder', 'Part of a urine test. It can point to infection, dehydration, or kidney and sugar problems.']; const w = WHERE.find(w => w[0].test(n)); return w ? w.slice(1) : ['other', /stool/i.test(s || '') ? 'bowel' : 'vessels', '']; };
   const nk = s => String(s || '').toLowerCase().replace(/[,.:]/g, ' ').replace(/\s+/g, ' ').trim();
   const AL = {};
   for (const k in C) for (const a of [C[k][0], ...C[k][4].split('|')]) AL[nk(a)] = k;
@@ -141,7 +171,7 @@ const RX = {};
   /* Turn one stored row into everything the screen needs. */
   const read = (r, rep) => {
     const k = keyOf(r.n, r.s), x = value(r.v), adult = !(rep.age !== '' && rep.age != null && +rep.age < 18);
-    const o = { ...r, k, x, g: k ? C[k][1] : 'other', name: k ? C[k][0] : r.n, src: '', rg: null, st: 'text' };
+    const w = k ? null : where(String(r.n || ''), r.s), g0 = k ? C[k][1] : w[0], o = { ...r, k, x, g: g0, org: k ? G[g0][1] : w[1], what: k ? C[k][5] : w[2], name: k ? C[k][0] : r.n, src: '', rg: null, st: 'text' };
     if (!x) { o.st = /^(a|abn|abnormal|h|l|hh|ll|\*)$/i.test((r.f || '').trim()) ? 'flag' : 'text'; return o; }
     o.c = canon(k, x.v, r.u);
     o.rg = range(r.r); o.src = o.rg ? 'lab' : ''; o.rt = o.rg ? r.r : '';

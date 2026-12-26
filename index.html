@@ -111,7 +111,9 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
 #about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px 52px;align-items:start}#about>div>p{margin-top:12px;font-size:18px}
 #split{display:flex;gap:4px;height:16px;margin:22px 0 10px}#split i{border-radius:5px;min-width:6px}#nums{display:flex;gap:28px;font-size:15.5px}#nums b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
 #fig{background:var(--plate);border-radius:24px;overflow:hidden}#body{display:block;width:100%;max-width:520px;margin:0 auto;padding-top:14px}#fig p{color:#cfe7e4;text-align:center;font-size:14.5px;padding:0 0 10px;max-width:none;background:var(--plate);position:relative}
-.og,.lab{cursor:pointer}.off{opacity:.2}.lab text{font:600 16.500px "Hanken Grotesk",system-ui,sans-serif;fill:#fff}.lab .n{font-weight:500;font-size:15px}
+#body{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.off{opacity:.34}.off.on,.og.on{opacity:1}@keyframes ht{from{opacity:.12}to{opacity:.5}}@keyframes hl{from{opacity:.35}to{opacity:1}}.heat{animation:ht 1.3s ease-in-out infinite alternate}.halo{animation:hl 1.3s ease-in-out infinite alternate;pointer-events:none}@media (prefers-reduced-motion:reduce){.heat{opacity:.42}}
+#going{margin:0;padding:4px 16px 16px;list-style:none;background:var(--plate);position:relative}#going button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:0 12px;align-items:center;width:100%;text-align:start;min-height:58px;padding:10px 4px;border:0;border-top:1px solid #ffffff2e;background:none;color:#fff}#going i{width:12px;height:12px;border-radius:50%;background:#ff8a4d}#going .fine i{background:#8fe6d6}#going b{display:block}#going small{font-size:14.5px;color:#cfe7e4;display:block;line-height:1.4}#going svg{width:20px;height:20px;opacity:.8}#about #tapT{font-size:15px;padding:0 18px 12px;margin:0}
+.lab text{font:600 16.500px "Hanken Grotesk",system-ui,sans-serif;fill:#fff}.lab .n{font-weight:500;font-size:15px}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:18px}#cards button{display:grid;grid-template-columns:76px minmax(0,1fr);gap:0 16px;align-items:center;text-align:start;border:1px solid var(--line);border-radius:18px;background:var(--bg);padding:14px;min-height:116px}#cards img{width:76px;height:84px;object-fit:contain}#cards p{font-size:14.5px;line-height:1.4;color:var(--soft);margin:2px 0 5px}
 #cards img.mc{height:76px;object-fit:cover;border-radius:14px}#pats{margin-top:8px}.pat{display:grid;grid-template-columns:300px minmax(0,1fr);gap:8px 32px;padding:26px 0;border-top:1px solid var(--line)}.pat:first-child{border:0}.pat img{width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:20px}.pat h3{font-size:21px}.pat p{margin:6px 0 12px}.pat .b{margin-top:14px}
 .fd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;padding:20px 0;border-top:1px solid var(--line)}.fd q{display:block;color:var(--soft);font-size:15px;margin:6px 0 10px;max-width:66ch}
@@ -123,7 +125,7 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
 
   <div class="tab" id="tOver">
     <section id="about"><div><h2>What this report is about</h2><p id="what"></p><div id="split" aria-hidden="true"></div><div id="nums"></div><p id="head" style="font-weight:600"></p><p id="sub" hidden></p><div class="row" style="margin-top:20px"><button class="b p" id="allV">See all values</button><button class="b" id="walk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg>Listen</button></div></div>
-      <div id="fig"><svg id="body" viewBox="0 0 440 548" role="group" aria-label="Body map. Organs with results are labelled."></svg><p>Tap an organ to look inside</p></div></section>
+      <div id="fig"><svg id="body" viewBox="0 0 440 548" role="group" aria-label="Body map. Organs with results are labelled."></svg><p id="tapT"></p><ul id="going"></ul></div></section>
     <section id="sCards"><h2>What was tested</h2><div id="cards"></div></section>
     <section id="sFind"><h2>What the report describes</h2><p class="s" id="findNote" style="margin:6px 0 14px"></p><div id="finds"></div></section>
     <section id="sPat"><h2>What stands out</h2><div id="pats"></div></section>
@@ -243,10 +245,10 @@ const hist = o => {
 const fx = (v, like) => { const d = (String(like).split('.')[1] || '').length; return v.toFixed(d); };
 
 const nmf = f => { const n = ORG[f.o]?.[0] || 'Other', s = f.side; if (!s) return n; if (s === 'both') return n + ', both sides'; const o = { kidneys: 'kidney', lungs: 'lung' }[f.o] || n.toLowerCase(); return s[0].toUpperCase() + s.slice(1) + ' ' + o; };
-const ABOUT = { blood: 'Red cells, white cells and platelets', iron: 'Iron stores and the vitamins that build blood', sugar: 'How your body handles sugar', lipid: 'Fats in your blood that affect your arteries', heart: 'Signs of strain on heart and muscle', liver: 'How well your liver is working', kidney: 'How well your kidneys filter', salts: 'Salts that run your nerves, muscles and heart', thyroid: 'The gland that sets your body’s speed', bone: 'Vitamin D, for strong bones', inflam: 'Signs of inflammation anywhere in the body', clot: 'How your blood clots', other: 'Other tests on your report' };
+const ABOUT = { blood: 'Red cells, white cells and platelets', iron: 'Iron stores and the vitamins that build blood', sugar: 'How your body handles sugar', lipid: 'Fats in your blood that affect your arteries', heart: 'Signs of strain on heart and muscle', liver: 'How well your liver is working', kidney: 'How well your kidneys filter', salts: 'Salts that run your nerves, muscles and heart', thyroid: 'The gland that sets your body’s speed', bone: 'Vitamin D, for strong bones', inflam: 'Signs of inflammation anywhere in the body', clot: 'How your blood clots', other: 'Other tests on your report', urine: 'What your urine shows about infection, sugar and kidneys', horm: 'Chemical messengers from your glands', infect: 'Signs of an infection or of protection', gut: 'How your stomach and bowel are doing', pros: 'A protein made by the prostate', vit: 'Vitamins and minerals in your blood', mark: 'Markers that doctors follow over time' };
 const art = (o, alt = '') => ART[o] ? '<img src="art/' + o + '.webp" alt="' + alt + '">' : '<span></span>';
 /* Microscope pictures, drawn from the same scenes that open in 3D */
-const SCN = { blood: 'blood', clot: 'blood', iron: 'iron', sugar: 'sugar', lipid: 'artery', heart: 'artery', liver: 'liver', kidney: 'filter', salts: 'salt', thyroid: 'thyroid', bone: 'bone', inflam: 'immune' };
+const SCN = { other: 'blood', vit: 'blood', blood: 'blood', clot: 'blood', iron: 'iron', sugar: 'sugar', lipid: 'artery', heart: 'artery', liver: 'liver', kidney: 'filter', salts: 'salt', thyroid: 'thyroid', bone: 'bone', inflam: 'immune' };
 const pic = g => SCN[g] ? '<img class="mc" src="art/m-' + SCN[g] + '.webp" alt="">' : '<span></span>';
 const homeList = () => { $('mineBox').hidden = !S.mine.length; $('mineL').innerHTML = [...S.mine].sort((a, b) => (a.date || '') < (b.date || '') ? 1 : -1).map(r => '<button data-open="' + E(r.id) + '"><span><b>' + E(r.title) + '</b><span class="s">' + E(r.person) + ', ' + day(r.date) + '</span></span><span class="st" style="flex:none;color:var(--in)">Open</span></button>').join(''); };
 /* Body plate */
@@ -268,24 +270,26 @@ const ORG = {
   prostate: ['Prostate', 222, 408, 'L', '<ellipse cx="220" cy="451" rx="9" ry="6.5" fill="#d8876c"/>'],
   marrow: ['Blood and marrow', 158, 372, 'L', '<path d="M178 440L183 540" stroke="#d6493f" stroke-width="6" stroke-linecap="round"/>'],
   bones: ['Bones', 286, 470, 'R', '<path d="M243 424C252 418 264 424 262 434L256 548" fill="none" stroke="#f4ead2" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>'],
-  vessels: ['Blood salts', 228, 330, 'R', '<path d="M301 178C306 210 312 262 322 330" fill="none" stroke="#e0564c" stroke-width="4" stroke-linecap="round"/><path d="M139 178C134 210 128 262 118 330" fill="none" stroke="#5d8fd0" stroke-width="4" stroke-linecap="round"/>'],
-  breast: ['Breast', 184, 214, 'L', ''], joints: ['Joints and muscle', 318, 300, 'R', ''], skin: ['Skin', 126, 300, 'L', '']
+  vessels: ['Bloodstream', 228, 330, 'R', '<path d="M301 178C306 210 312 262 322 330" fill="none" stroke="#e0564c" stroke-width="4" stroke-linecap="round"/><path d="M139 178C134 210 128 262 118 330" fill="none" stroke="#5d8fd0" stroke-width="4" stroke-linecap="round"/>'],
+  breast: ['Breast', 184, 214, 'L', '<ellipse cx="186" cy="212" rx="24" ry="20" fill="#e0a08c" opacity=".8"/><ellipse cx="254" cy="212" rx="24" ry="20" fill="#e0a08c" opacity=".8"/>'], joints: ['Joints and muscle', 318, 300, 'R', ''], skin: ['Skin', 126, 300, 'L', '']
 };
 const FRAME = '<g fill="#8fd0cf" fill-opacity=".42"><path d="' + HALF + '"/><path d="' + HALF + '" transform="translate(440 0) scale(-1 1)"/></g>';
 const LAYER = ['vessels', 'bones', 'marrow', 'brain', 'lungs', 'spleen', 'stomach', 'kidneys', 'liver', 'gallbladder', 'bowel', 'pancreas', 'heart', 'thyroid', 'bladder', 'uterus', 'prostate', 'breast', 'joints', 'skin'];
 const byOrg = () => {
   const m = {}, t = o => m[o] = m[o] || { n: 0, out: 0, crit: 0, rows: [], finds: [] };
-  R.forEach(o => { const g = RX.G[o.g][1]; if (!g) return; const x = t(g); x.n++; x.rows.push(o); if (RX.out(o)) x.out++; if (o.crit) x.crit++; });
+  R.forEach(o => { const x = t(ORG[o.org] ? o.org : 'vessels'); x.n++; x.rows.push(o); if (RX.out(o)) x.out++; if (o.crit) x.crit++; });
   (rep.finds || []).forEach(f => { if (!ORG[f.o]) return; const x = t(f.o); x.n++; x.finds.push(f); if (!f.ok) x.out++; });
   return m;
 };
 const ART = {vessels: [180.0, 140.0, 89.2, 287.2], bones: [140.4, 344.0, 157.6, 204.0], marrow: [144.8, 344.4, 145.2, 96.8], brain: [187.6, 23.2, 62.8, 67.6], lungs: [161.2, 132.4, 116.0, 118.4], kidneys: [171.6, 281.6, 102.0, 134.4], spleen: [238.0, 241.2, 41.6, 47.2], stomach: [209.6, 217.2, 70.8, 83.2], pancreas: [190.4, 283.2, 85.6, 36.0], liver: [159.2, 220.4, 114.0, 78.8], gallbladder: [188.4, 275.6, 22.8, 21.6], heart: [198.0, 140.0, 73.2, 100.8], thyroid: [206.4, 132.8, 23.2, 24.0], bowel: [162.8, 283.2, 112.4, 143.2], bladder: [189.2, 311.2, 61.6, 117.2], uterus: [186.0, 380.4, 58.8, 36.8], prostate: [204.0, 391.2, 38.4, 32.8]};
 const drawBody = m => {
-  let h = FRAME;
-  for (const k of [...LAYER].sort((a, b) => !!m[a] - !!m[b])) {
+  let h = '<defs><radialGradient id="hg"><stop offset="0" stop-color="#ff8a4d" stop-opacity=".95"/><stop offset=".55" stop-color="#ff6a2b" stop-opacity=".4"/><stop offset="1" stop-color="#ff6a2b" stop-opacity="0"/></radialGradient></defs>' + FRAME;
+  for (const k of [...LAYER].sort((a, b) => (m[a] ? m[a].out ? 2 : 1 : 0) - (m[b] ? m[b].out ? 2 : 1 : 0))) {
     if (k === 'uterus' && rep.sex !== 'F' && !m[k] || k === 'prostate' && rep.sex !== 'M' && !m[k]) continue;
     const g = ORG[k];
-    h += '<g class="' + (m[k] ? 'og' : 'off') + '" data-o="' + k + '"' + (m[k]?.out ? ' style="filter:drop-shadow(0 0 5px #ffd2c1)"' : '') + '>' + (ART[k] ? '<image href="art/' + k + '.webp" x="' + ART[k][0] + '" y="' + ART[k][1] + '" width="' + ART[k][2] + '" height="' + ART[k][3] + '"/>' : g[4]) + '</g>';
+    const A = ART[k], hot = m[k]?.out, sd = hot ? [...new Set(m[k].finds.filter(f => !f.ok).map(f => f.side))] : [], half = hot && !m[k].rows.some(RX.out) && sd.length === 1 && /left|right/.test(sd[0]) && /kidneys|lungs|breast|uterus|thyroid|brain/.test(k) ? sd[0] : '';
+    if (hot && A) { const cx = half ? A[0] + A[2] * (half === 'left' ? .8 : .2) : A[0] + A[2] / 2, cy = A[1] + (k === 'kidneys' ? 28 : Math.min(A[3], 120) / 2), rr = half ? 46 : Math.max(38, Math.min(78, Math.max(A[2], Math.min(A[3], 120)) * .72)); h += '<circle class="halo" cx="' + cx + '" cy="' + cy + '" r="' + rr + '" fill="url(#hg)"/>'; }
+    h += '<g class="' + (m[k] ? 'og' : 'off') + '" data-o="' + k + '">' + (ART[k] ? '<image href="art/' + k + '.webp" x="' + ART[k][0] + '" y="' + ART[k][1] + '" width="' + ART[k][2] + '" height="' + ART[k][3] + '"/>' + (hot ? '<mask id="mk-' + k + '" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="440" height="548"><image href="art/' + k + '.webp" x="' + A[0] + '" y="' + A[1] + '" width="' + A[2] + '" height="' + A[3] + '"/></mask><g mask="url(#mk-' + k + ')"><rect class="heat" x="' + (half === 'left' ? A[0] + A[2] / 2 : A[0]) + '" y="' + A[1] + '" width="' + (half ? A[2] / 2 : A[2]) + '" height="' + A[3] + '" fill="#ff6a2b"/></g>' : '') : g[4]) + '</g>';
   }
   for (const side of ['L', 'R']) {
     const ks = Object.keys(m).filter(k => ORG[k][3] === side).sort((a, b) => ORG[a][2] - ORG[b][2]), gap = 58;
@@ -313,6 +317,19 @@ const focus = m => {
     + (rows.length > 6 ? '<p style="margin-top:8px;font-size:14.5px">' + (rows.length - 6) + ' more below.</p>' : '');
 };
 
+/* What is going on, organ by organ */
+const going = (m, P) => {
+  const ks = Object.keys(m).sort((a, b) => m[b].crit - m[a].crit || m[b].out - m[a].out), hot = ks.filter(k => m[k].out), say = a => a.slice(0, 3).map(o => E(o.name) + ' ' + E(o.v) + (o.st === 'high' ? ', high' : o.st === 'low' ? ', low' : ', marked')).join('. ') + (a.length > 3 ? '. And ' + (a.length - 3) + ' more' : '') + '.';
+  $('tapT').textContent = hot.length ? 'Glowing organs have something to look at. Tap any organ to look inside.' : 'Nothing is outside its range. Tap any organ to look inside.';
+  $('going').innerHTML = hot.map(k => { const x = m[k], p = P.find(p => p.rows[0]?.org === k), f = x.finds.filter(f => !f.ok), o = x.rows.filter(RX.out); return '<li><button data-in="' + k + '"><i></i><span><b>' + E(ORG[k][0]) + '</b><small>' + (p ? E(p.t) + '. ' : '') + (o.length ? say(o) : '') + (f.length ? ' ' + E(ND(f[0].p)) : '') + '</small></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>'; }).join('') + (ks.length > hot.length ? '<li><button class="fine" data-in="' + ks.find(k => !m[k].out) + '"><i></i><span><b>' + ks.filter(k => !m[k].out).map(k => E(ORG[k][0])).join(', ') + '</b><small>' + (R.length ? 'Tested, nothing outside range.' : 'Described as normal.') + '</small></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></li>' : '');
+};
+/* Which organ is under the finger: checks the real shape of each picture, then the nearest one */
+const SHAPE = {}; const shape = () => { for (const k in ART) { const i = new Image(); i.onload = () => { try { const c = document.createElement('canvas'); c.width = Math.ceil(ART[k][2]); c.height = Math.ceil(ART[k][3]); const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, c.width, c.height); SHAPE[k] = [c.width, c.height, x.getImageData(0, 0, c.width, c.height).data]; } catch {} }; i.src = 'art/' + k + '.webp'; } };
+const under = (x, y) => {
+  const m = byOrg(), ks = Object.keys(ART).filter(k => m[k] || !(k === 'uterus' && rep.sex !== 'F') && !(k === 'prostate' && rep.sex !== 'M')), at = (k, dx, dy) => { const A = ART[k], s = SHAPE[k], u = Math.round(x + dx - A[0]), v = Math.round(y + dy - A[1]); return u >= 0 && v >= 0 && u < A[2] && v < A[3] && (!s || s[2][(v * s[0] + u) * 4 + 3] > 40); };
+  for (const r of [0, 5, 11, 18]) { const hit = ks.filter(k => r ? [0, 1, 2, 3, 4, 5, 6, 7].some(i => at(k, Math.cos(i * .785) * r, Math.sin(i * .785) * r)) : at(k, 0, 0)); if (hit.length) return hit.sort((a, b) => (a === 'vessels') - (b === 'vessels') || !!(m[b]?.out) - !!(m[a]?.out) || !!m[b] - !!m[a] || ART[a][2] * ART[a][3] - ART[b][2] * ART[b][3])[0]; }
+  return '';
+};
 /* Range bar */
 const gauge = (o, prev) => {
   if (!o.x || !o.rg) return '<span class="gz" style="height:auto"></span>';
@@ -334,12 +351,12 @@ const trend = (o, H) => {
 };
 const detail = (o, H) => {
   const c = o.k && RX.C[o.k], D = S.mode === 'd', last = H[H.length - 1], dir = o.st === 'high' || o.crit === 'high' ? 6 : o.st === 'low' ? 7 : 0;
-  let a = c ? '<p>' + c[5] + '</p>' : '<p>This test is not in the built-in library, so only what your report prints is shown.</p>';
+  let a = c ? '<p>' + c[5] + '</p>' : '<p>' + (o.what ? E(o.what) : 'This test is not in the built-in library yet, so only what your report prints is shown.') + '</p>';
   if (dir && c) a += '<p>A ' + (dir === 6 ? 'high' : 'low') + ' result ' + c[dir] + '</p>';
   if (o.crit) a += '<p style="color:var(--crit);font-weight:600">Labs normally phone a doctor about a result like this. Contact your doctor or the lab today.</p>';
   if (o.st === 'unk') a += '<p>' + (o.rg ? 'The result is given as a limit, so it cannot be placed against this range.' : 'Your report gave no usable range, so this page does not call it high or low.') + '</p>';
   const dl = [['Range used', o.rg ? E(rt(o.rt)) + ' ' + E(o.u) + (o.src === 'gen' ? ' (general adult range, not from your lab)' : ' (printed on the report)') : 'None'], o.band && ['Guideline band', E(o.band[0]) + ' (' + o.band[1] + ')'], last && ['Change since ' + day(last.d), (o.x.v - last.v > 0 ? '+' : '') + fx(o.x.v - last.v, o.v) + ' ' + E(o.u) + (last.v ? ' (' + (o.x.v > last.v ? '+' : '') + Math.round((o.x.v - last.v) / Math.abs(last.v) * 100) + '%)' : '')], D && o.c != null && RX.unit(o.u) !== Object.keys(c[2])[0] && !['mg/dl'].includes(RX.unit(o.u)) && Object.values(c[2])[Object.keys(c[2]).indexOf(RX.unit(o.u))] !== 1 && ['Converted', o.c.toFixed(2) + ' ' + Object.keys(c[2])[0]], o.f && ['Lab mark', E(o.f)], o.q && ['Line in report', E(ND(o.q))]].filter(Boolean);
-  const og = RX.G[o.g][1]; if (og && Inside.has(og)) a += '<button class="b go3" data-ino="' + og + '" data-key="' + o.k + '">See it in 3D</button>';
+  const og = o.org; if (og && Inside.has(og)) a += '<button class="b go3" data-ino="' + og + '" data-key="' + o.k + '">See it in 3D</button>';
   return '<div class="dt"><div>' + a + '<dl>' + dl.map(d => '<dt>' + d[0] + '</dt><dd>' + d[1] + '</dd>').join('') + '</dl></div>' + (H.length ? '<div>' + trend(o, H) + '</div>' : '') + '</div>';
 };
 const list = () => {
@@ -424,15 +441,15 @@ const render = () => {
   $('rt0').textContent = rep.title; const gs = Object.keys(RX.G).filter(g => R.some(o => o.g === g)), names = gs.filter(g => g !== 'other').map(g => RX.G[g][0].toLowerCase().replace(' b ', ' B ')), join = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '', ur = rep.rows.some(r => /urine/i.test(r.s)), nin = R.filter(o => o.st === 'in').length, oth = R.length - nin - O.length;
   $('what').textContent = R.length ? 'This is a ' + (ur ? (rep.rows.every(r => /urine/i.test(r.s)) ? 'urine' : 'blood and urine') : 'blood') + ' test with ' + R.length + ' result' + (R.length > 1 ? 's' : '') + '.' + (names.length ? ' It looks at ' + join(names) + '.' : '') : 'This is a written report. It describes ' + join([...new Set(F.map(f => (ORG[f.o]?.[0] || 'other areas').toLowerCase()))]) + '.';
   const parts = R.length ? [[nin, 'in range', 'in'], [O.length, 'outside range', 'out'], [oth, 'without a range', 'line']] : [[F.length - fo.length, 'described as normal', 'in'], [fo.length, 'to discuss', 'out']]; $('split').innerHTML = parts.filter(p => p[0]).map(p => '<i style="flex:' + p[0] + ';background:var(--' + p[2] + ')"></i>').join(''); $('nums').innerHTML = parts.filter(p => p[0]).map(p => '<span><b' + (p[2] === 'out' ? ' style="color:var(--out)"' : p[2] === 'in' ? ' style="color:var(--in)"' : '') + '>' + p[0] + '</b>' + p[1] + '</span>').join('');
-  $('allV').hidden = !R.length; $('sCards').hidden = !gs.length; $('cards').innerHTML = gs.map(g => { const a = R.filter(o => o.g === g), n = a.filter(RX.out).length, k = (a.find(RX.out) || a[0]).k; return '<button data-card="' + g + '" data-key="' + k + '">' + (['blood', 'iron', 'salts', 'clot', 'inflam', 'bone'].includes(g) ? pic(g) : art(RX.G[g][1])) + '<span><h3>' + RX.G[g][0] + '</h3><p>' + ABOUT[g] + '</p><span class="st" style="color:var(--' + (n ? 'out' : a.some(o => o.st === 'in') ? 'in' : 'soft') + ')">' + (n ? n + ' of ' + a.length + ' outside range' : a.every(o => o.st === 'in') ? (a.length > 1 ? 'All ' + a.length + ' in range' : 'In range') : a.length + ' result' + (a.length > 1 ? 's' : '')) + '</span></span></button>'; }).join('');
+  $('allV').hidden = !R.length; $('sCards').hidden = !gs.length; $('cards').innerHTML = gs.map(g => { const a = R.filter(o => o.g === g), n = a.filter(RX.out).length, f = a.find(RX.out) || a[0], k = f.k; return '<button data-card="' + f.org + '" data-key="' + k + '">' + (['blood', 'iron', 'salts', 'clot', 'inflam', 'bone', 'other', 'vit'].includes(g) ? pic(g) : art(f.org)) + '<span><h3>' + RX.G[g][0] + '</h3><p>' + ABOUT[g] + '</p><span class="st" style="color:var(--' + (n ? 'out' : a.some(o => o.st === 'in') ? 'in' : 'soft') + ')">' + (n ? n + ' of ' + a.length + ' outside range' : a.every(o => o.st === 'in') ? (a.length > 1 ? 'All ' + a.length + ' in range' : 'In range') : a.length + ' result' + (a.length > 1 ? 's' : '')) + '</span></span></button>'; }).join('');
   $('meta').textContent = [rep.sample ? 'Sample patient, invented' : rep.person, rep.age && 'age ' + rep.age, { F: 'female', M: 'male' }[rep.sex], day(rep.date)].filter(Boolean).join(', ');
   $('head').textContent = cr.length ? (cr.length > 1 ? cr.length + ' results need' : cr[0].name + ' needs') + ' a call today' : ''; $('head').hidden = !cr.length;
   $('sub').textContent = P.length ? (D ? 'Groups: ' : 'They fall into ' + (P.length > 1 ? P.length + ' topics: ' : 'one topic: ')) + P.map((p, i) => i ? p.t[0].toLowerCase() + p.t.slice(1) : p.t).join('; ') + '.' : fo.length ? fo.map(f => nmf(f).toLowerCase()).join(', ').replace(/^./, c => c.toUpperCase()) + '. The rest is described as normal.' : '';
   $('urgent').hidden = !cr.length;
   if (cr.length) $('urgent').textContent = cr.map(o => o.name + ' ' + o.v + ' ' + o.u).join(', ') + (D ? ': at or past published adult critical limits. Confirm specimen integrity and act per local policy.' : ': contact your doctor or the lab now, even if you feel fine. For chest pain, trouble breathing, fainting, confusion or heavy bleeding, call emergency services (911 in the US).');
-  drawBody(m); focus(m); finds(); extra(D);
+  drawBody(m); going(m, P); focus(m); finds(); extra(D);
   $('sPat').hidden = !P.length;
-  $('pats').innerHTML = P.map(p => { const o = p.rows[0], g = o && RX.G[o.g][1]; return '<div class="pat">' + (o ? pic(o.g) : '<span></span>') + '<div><h3>' + E(p.t) + '</h3><p>' + E(D ? p.d : p.p) + '</p><div class="chips">' + p.rows.filter(o => D || RX.out(o)).map(o => '<button class="chip" data-go="' + o.i + '">' + E(o.name) + ' ' + (RX.out(o) ? '<b>' + E(o.v) + '</b>' : E(o.v)) + '</button>').join('') + '</div>' + (g && Inside.has(g) ? '<button class="b" data-ino="' + g + '" data-key="' + o.k + '">See what is happening</button>' : '') + '</div></div>'; }).join('');
+  $('pats').innerHTML = P.map(p => { const o = p.rows[0], g = o && o.org; return '<div class="pat">' + (o ? pic(o.g) : '<span></span>') + '<div><h3>' + E(p.t) + '</h3><p>' + E(D ? p.d : p.p) + '</p><div class="chips">' + p.rows.filter(o => D || RX.out(o)).map(o => '<button class="chip" data-go="' + o.i + '">' + E(o.name) + ' ' + (RX.out(o) ? '<b>' + E(o.v) + '</b>' : E(o.v)) + '</button>').join('') + '</div>' + (g && Inside.has(g) ? '<button class="b" data-ino="' + g + '" data-key="' + o.k + '">See what is happening</button>' : '') + '</div></div>'; }).join('');
   $(D ? 'tOver' : 'tNext').insertBefore($('sBrief'), D ? $('sCards') : $('sAsk')); $('tabs').children[1].hidden = !R.length; if (!R.length && S.tab === 'vals') S.tab = 'over'; tab(S.tab);
   $('sRes').hidden = !R.length; list(); calc();
   const done = rep.done || []; $('qs').innerHTML = qList().map(q => '<li><label><input type="checkbox" data-q="' + E(q) + '"' + (done.includes(q) ? ' checked' : '') + '><span>' + E(q) + '</span></label></li>').join('');
@@ -605,8 +622,9 @@ $('ml').innerHTML = RX.MED.flatMap(m => [m[0], ...m[1].split('|')]).map(n => '<o
 /* Events */
 $('pick').onchange = e => { S.cur = e.target.value; S.org = ''; S.open = {}; render(); };
 $('mP').onclick = () => { S.mode = 'p'; render(); }; $('mD').onclick = () => { S.mode = 'd'; render(); };
-const org = e => { const g = e.target.closest('[data-o]'); if (!g || g.classList.contains('off')) return; S.org = g.dataset.o; focus(byOrg()); if (Inside.has(S.org)) inside(S.org); };
-$('body').onclick = org; $('body').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); org(e); } };
+const open3 = k => { if (!k || !Inside.has(k)) return; S.org = k; document.querySelectorAll('#body .on').forEach(x => x.classList.remove('on')); document.querySelectorAll('#body g[data-o="' + k + '"]').forEach(x => x.classList.add('on')); inside(k); };
+$('body').onclick = e => { const l = e.target.closest('.lab'); if (l) return open3(l.dataset.o); const p = $('body').createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform($('body').getScreenCTM().inverse()); open3(under(q.x, q.y)); };
+$('body').onkeydown = e => { const l = e.target.closest('.lab'); if (l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open3(l.dataset.o); } };
 $('tools').onclick = e => { const f = e.target.dataset.f; if (!f) return; S.f = f; document.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f)); list(); };
 $('find').oninput = e => { S.q = e.target.value; list(); };
 $('list').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const i = b.dataset.i; S.open[i] = !S.open[i]; list(); $('list').querySelector('[data-i="' + i + '"]')?.focus({ preventScroll: true }); };
@@ -634,7 +652,7 @@ $('allV').onclick = () => { tab('vals'); scrollTo(0, 0); };
 $('demo').onclick = () => { S.cur = 's3'; S.open = {}; S.tab = 'over'; render(); view('report'); };
 $('pasteB').onclick = e => { const h = !$('pasteBox').hidden; $('pasteBox').hidden = h; e.target.setAttribute('aria-expanded', !h); if (!h) $('paste').focus(); };
 $('tabs').onclick = e => { if (e.target.dataset.t) { tab(e.target.dataset.t); } };
-$('cards').onclick = e => { const b = e.target.closest('[data-card]'); if (!b) return; const o = RX.G[b.dataset.card][1]; if (o && Inside.has(o)) inside(o, { key: b.dataset.key }); else { tab('vals'); scrollTo(0, 0); } };
+$('cards').onclick = e => { const b = e.target.closest('[data-card]'); if (!b) return; const o = b.dataset.card; if (Inside.has(o)) inside(o, { key: b.dataset.key }); else { tab('vals'); scrollTo(0, 0); } };
 $('keep').onchange = async e => { S.keep = e.target.checked; try { if (S.keep) { localStorage.setItem('keep', '1'); for (const r of S.mine) await persist(r); for (const p of S.prof) await store(p, 'profiles'); } else { wipe(); if (db && uid) for (const o of [...S.mine, ...S.prof, { id: 'acc' }]) await db.doc('data/users/' + uid + '/' + o.id).delete().catch(() => {}); } $('where').textContent = S.keep ? 'Kept. Untick to erase everything.' : 'Nothing is kept. Reports disappear when you close or reload this page.'; } catch { S.keep = false; e.target.checked = false; $('where').textContent = 'Saving is not available here.'; } };
 addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v === S.view || !VW[v] || v === 'read' || ctl) return; if (v === 'check' && !S.draft) return view('home'); if (v === 'home') $('msg').textContent = ''; view(v, 0); });
 $('halt').onclick = () => ctl?.abort();
@@ -668,6 +686,7 @@ $('del').onclick = async e => {
 $('names').innerHTML = Object.values(RX.C).map(c => '<option value="' + E(c[0]) + '">').join('');
 $('src').innerHTML = [['3D organs: Browne et al., HuBMAP CCF 3D Reference Object Library, CC BY 4.0, simplified', 'https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html'], ['ABIM laboratory reference ranges', 'https://www.abim.org/Media/bfijryql/laboratory-reference-ranges.pdf'], ['CKD-EPI 2021 creatinine equation, National Kidney Foundation', 'https://www.kidney.org/professionals/ckd-epi-creatinine-equation-2021'], ['KDIGO 2024 chronic kidney disease guideline', 'https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf'], ['American Diabetes Association, diagnosis thresholds', 'https://diabetes.org/about-diabetes/diagnosis'], ['2026 ACC/AHA dyslipidemia guideline summary', 'https://www.acc.org/latest-in-cardiology/journal-scans/2026/03/13/15/20/acc-aha-release-new-clinical-guideline-for-managing-dyslipidemia'], ['Mayo Clinic Laboratories critical results list', 'https://www.mayocliniclabs.com/it-mmfiles/DLMP_Critical_Values_-_Critical_Results_List.pdf'], ['Change limits: Biochimica Clinica 2023, biological variation and reference change values', 'https://biochimicaclinica.it/wp-content/uploads/2023/03/1751-pag427-432.pdf'], ['Medicine effects on lab tests: review, PMC12377977', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12377977'], ['University of Iowa critical laboratory values', 'https://www.healthcare.uiowa.edu/path_handbook/Appendix/Common/UN_CRIT_LAB_VAL.html']].map(s => '<li><a href="' + s[1] + '">' + s[0] + '</a></li>').join('');
 
+shape();
 const start = d => {
   if (d?.S) Object.assign(S, d.S); render(); $('heroBody').innerHTML = FRAME + LAYER.filter(k => ART[k] && !/uterus|prostate/.test(k)).map(k => '<image href="art/' + k + '.webp" x="' + ART[k][0] + '" y="' + ART[k][1] + '" width="' + ART[k][2] + '" height="' + ART[k][3] + '"/>').join('');
   if (S.view === 'check' && S.draft) review(S.draft); else view(S.view === 'report' ? 'report' : 'home'); if (d?.paste) { $('paste').value = d.paste; $('pasteBox').hidden = false; }

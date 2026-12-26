@@ -284,10 +284,11 @@ const TOPIC = {
 };
 
 /* ---------- steps ---------- */
-const row = o => '<div class="ir"><span>' + esc(o.name) + '</span><b class="' + (RX.out(o) ? 'o' : '') + '">' + esc(o.v) + ' ' + esc(o.u) + '</b><i>' + esc(A.word(o)) + (o.rg ? ', range ' + esc(A.rt(o.rt)) : '') + '</i></div>';
+const row = o => '<div class="ir"><span>' + esc(o.name) + '</span><b class="' + (RX.out(o) ? 'o' : '') + '">' + esc(o.v) + ' ' + esc(o.u) + '</b><i>' + esc(A.word(o)) + (o.rg ? ', range ' + esc(A.rt(o.rt)) : '') + (!o.k && o.what ? '. ' + esc(o.what) : '') + '</i></div>';
 const build = () => {
-  const { org: o, R, rep, mode } = A, doc = mode === 'd', g = RX.pick(R), F = (rep.finds || []).filter(f => f.o === o).sort((a, b) => a.ok - b.ok), rows = R.filter(r => RX.G[r.g][1] === o), S = [], W = DOES[o];
+  const { org: o, R, rep, mode } = A, doc = mode === 'd', g = RX.pick(R), F = (rep.finds || []).filter(f => f.o === o).sort((a, b) => a.ok - b.ok), rows = R.filter(r => r.org === o), S = [], W = DOES[o];
   S.push({ id: 'whole', tab: 'The organ', h: A.name(o), b: '<p>' + (doc ? W[1] : W[0]) + '</p><p class="hint">Drag to turn, pinch to zoom, tap a part for its name.</p>' });
+  if (!rows.length && !F.length) S[0].b += '<p class="ask" style="margin-top:12px">Nothing on this report relates to this organ.</p>';
   F.filter(f => !f.ok).forEach((f, i, a) => { const k = kindOf(f); S.push({ id: 'find', f, tab: a.length > 1 ? 'Finding ' + (i + 1) : 'The finding', h: k[2], b: '<p>' + esc(A.nd(f.p)) + '</p><p>' + (doc ? '' : k[3] + ' ') + k[4] + '</p><q>' + esc(A.nd(f.q)) + '</q>', ask: f.q }); });
   const N = F.filter(f => f.ok); if (N.length) S.push({ id: 'norm', tab: 'Normal parts', h: 'Described as normal', b: N.map(f => '<p>' + esc(A.nd(doc ? f.q : f.p)) + '</p>').join('') });
   (TOPIC[o] || []).forEach(t => { const rs = t[1].map(k => g(k)).filter(Boolean); if (!rs.length) return; S.push({ id: 'micro', s: t[0], tab: t[0] === 'iron' ? 'Iron stores' : 'Up close', h: t[2], b: '<p>' + (doc ? t[4] : t[3]) + '</p>' + rs.map(row).join(''), lg: t[5], slide: rs.some(r => ratio(r) != null || r.k === 'egfr') || (t[0] === 'filter' && A.gfr != null), ask: rs.map(r => r.name + ' ' + r.v + ' ' + r.u).join(', ') }); });
