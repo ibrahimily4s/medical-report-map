@@ -91,7 +91,7 @@
   const parse = t => {
     const out = [], skip = parse.skipped = [], RG = /(\d[\d,]*\.?\d*\s*(?:-|to)\s*\d[\d,]*\.?\d*)|((?:≤|≥|<|>)\s*\d[\d,]*\.?\d*)/i, FL = /(^|\s)(HH|LL|H|L|High|Low|Abnormal)(?=\s|$)/;
     for (const raw of String(t).split(/\r?\n/)) {
-      const line = RX.clean(raw).replace(/\bA(?:l|I|i|\|)c\b/g, 'A1c').replace(/[\t|]+/g, '  ').replace(/\s+/g, ' ').trim(); if (!line || line.length > 220) continue;
+      const line = RX.clean(raw).replace(/\b(Hb\s?)?A(?:l|I|i|\|)[cC]\b/g, '$1A1c').replace(/[\t|]+/g, '  ').replace(/\s+/g, ' ').trim(); if (!line || line.length > 220) continue;
       const W = line.split(' '); let k = '', n = 0; for (let i = Math.min(7, W.length - 1); i > 0; i--) { const c = RX.keyOf(W.slice(0, i).join(' ')); if (c) { k = c; n = i; break; } }
       if (!n) { n = W.findIndex((w, i) => i > 0 && /^[<>≤≥]?\d[\d,]*\.?\d*$/.test(w)); if (n < 1 || !/[a-z]{2}/i.test(W[0])) continue; }
       const lose = () => { if ((k || RG.test(line)) && /\d/.test(line) && !/phone|fax|page|collect|report(ed)? |date|\bage\b|address|suite|zip|npi/i.test(line)) skip.push(raw.trim()); };
@@ -107,9 +107,9 @@
   const MON = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
   const about = t => {
     const L = String(t).replace(/(date of birth|birth ?date|\bdob\b)\D{0,12}(\d[\d/.-]*|[a-z]{3,9} \d{1,2},? \d{4})/gi, ' ').split(/\r?\n/), p = v => String(v).padStart(2, '0'); let date = '';
-    const get = l => { let m = l.match(/\b(20\d\d)-(\d\d)-(\d\d)\b/); if (m) return m[0]; m = l.match(/\b([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d\d)\b/i); if (m && MON.includes(m[1].toLowerCase())) return m[3] + '-' + p(MON.indexOf(m[1].toLowerCase()) + 1) + '-' + p(m[2]); m = l.match(/\b(\d{1,2})[\s-]([a-z]{3})[a-z]*[\s,-]+(20\d\d)\b/i); if (m && MON.includes(m[2].toLowerCase())) return m[3] + '-' + p(MON.indexOf(m[2].toLowerCase()) + 1) + '-' + p(m[1]); m = l.match(/\b(\d{1,2})[/.](\d{1,2})[/.](20\d\d)\b/); if (m) { const a = +m[1], b = +m[2]; if (a > 12 && b <= 12) return m[3] + '-' + p(b) + '-' + p(a); if (b > 12 && a <= 12) return m[3] + '-' + p(a) + '-' + p(b); } return ''; };
+    const get = l => { let m = l.match(/\b(20\d\d)-(\d\d)-(\d\d)\b/); if (m) return m[0]; m = l.match(/\b([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,\s*|\s+)(20\d\d)\b/i); if (m && MON.includes(m[1].toLowerCase())) return m[3] + '-' + p(MON.indexOf(m[1].toLowerCase()) + 1) + '-' + p(m[2]); m = l.match(/\b(\d{1,2})[\s-]([a-z]{3})[a-z]*[\s,-]+(20\d\d)\b/i); if (m && MON.includes(m[2].toLowerCase())) return m[3] + '-' + p(MON.indexOf(m[2].toLowerCase()) + 1) + '-' + p(m[1]); m = l.match(/\b(\d{1,2})[/.](\d{1,2})[/.](20\d\d)\b/); if (m) { const a = +m[1], b = +m[2]; if (a > 12 && b <= 12) return m[3] + '-' + p(b) + '-' + p(a); if (b > 12 && a <= 12) return m[3] + '-' + p(a) + '-' + p(b); } return ''; };
     for (const l of [...L.filter(l => /collect|drawn|exam date|date of (exam|service|test|study)/i.test(l)), ...L]) { date = get(l); if (date) break; }
-    const T = L.join('\n'), a = T.match(/\bage\b\s*[:/-]?\s*(\d{1,3})\b/i) || T.match(/\b(\d{1,3})\s*(?:years?|yrs?|y\/?o)\b/i), s = T.match(/\b(?:sex|gender)\b\s*[:/-]?\s*(female|male|f|m)\b/i), im = T.match(/\b(ultrasound|sonogram|CT|MRI|X-?ray|radiograph|mammogra(?:m|phy)|echocardiogram|endoscopy|colonoscopy|biopsy|pathology)\b/i);
+    const T = L.join('\n'), a = T.match(/\bage\b\s*[:/-]?\s*(\d{1,3})\b/i) || T.match(/\b(\d{1,3})\s*(?:years?|yrs?|y\/?o)\b/i), s = T.match(/\b(?:sex|gender)\b\s*[:/-]?\s*(female|male|f|m)\b/i) || T.match(/\b\d{1,3}\s*(?:years?|yrs?|y)?\s*[/,]\s*(female|male|f|m)\b/i), im = T.match(/\b(ultrasound|sonogram|CT|MRI|X-?ray|radiograph|mammogra(?:m|phy)|echocardiogram|endoscopy|colonoscopy|biopsy|pathology)\b/i);
     const head = im && L.map(l => l.trim()).find(l => l.length < 70 && new RegExp(im[1], 'i').test(l) && !/[.;]$/.test(l));
     return { date, age: a && +a[1] > 0 && +a[1] < 120 ? +a[1] : '', sex: s ? (/^f/i.test(s[1]) ? 'F' : 'M') : '', imaging: !!im && /finding|impression|technique|conclusion/i.test(T), title: head ? head.replace(/^(exam(ination)?|study|procedure)\s*:?\s*/i, '') : '' };
   };

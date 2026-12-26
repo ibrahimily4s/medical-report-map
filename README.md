@@ -28,4 +28,4 @@ No clinician has reviewed the medical content. Keep the notice at the top of the
 3D organs: Browne K, et al. HuBMAP CCF 3D Reference Object Library, CC BY 4.0, simplified for the web.
 https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html
 
-Three.js (MIT), PDF.js (Apache 2.0), Tesseract.js and its English data (Apache 2.0), Hanken Grotesk (SIL OFL 1.1). Copies are in `vendor`.
+Three.js (MIT), PDF.js (Apache 2.0), ONNX Runtime Web (MIT), PaddleOCR PP-OCRv6 and PP-OCRv4 text models (Apache 2.0), Tesseract.js and its English data as a fallback for older phones (Apache 2.0), Hanken Grotesk (SIL OFL 1.1). Copies are in `vendor`.

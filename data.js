@@ -140,10 +140,11 @@ const RX = {};
     return c == null ? null : typeof c === 'function' ? c(v) : v * c;
   };
   const clean = s => String(s == null ? '' : s).replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[≤]|<\s*(or)?\s*=/gi, '≤').replace(/[≥]|>\s*(or)?\s*=/gi, '≥').trim();
-  const num = s => parseFloat(s.replace(/,/g, ''));
+  /* 5,4 is 5.4 and 0,125 is 0.125. 7,200 and 2,45,000 are thousands. */
+  const num = s => parseFloat(/^\d+,(\d{1,2}|\d{4,})$|^0,\d+$/.test(s) ? s.replace(',', '.') : s.replace(/,/g, ''));
   const value = s => {
     const m = clean(s).match(/^([<>≤≥])?\s*(-?\d[\d,]*(?:\.\d+)?|-?\.\d+)$/);
-    return m ? { op: m[1] || '', v: num(m[2]), odd: /^\d+,\d{1,2}$/.test(m[2]) } : null;
+    return m ? { op: m[1] || '', v: num(m[2]) } : null;
   };
   const range = s => {
     s = clean(s).replace(/\s*\([^)]*\)\s*$/, '');
@@ -159,6 +160,18 @@ const RX = {};
     if (/<|less|below|under/i.test(s)) return { hi: v, hx: 1 };
     if (/>|greater|above|over/i.test(s)) return { lo: v, lx: 1 };
     return null;
+  };
+  /* Works out, from the whole report, whether commas are decimal points, and writes every number one way. */
+  const tidy = rows => {
+    const all = rows.map(r => r.v + ' ' + r.r).join(' '), eu = (all.match(/\d,\d{1,2}(?![\d,])/g) || []).length > (all.match(/\d\.\d/g) || []).length; let n = 0;
+    const fix = (t, dec) => { let z = t; if (/^\d{1,3}(\.\d{3})+,\d+$/.test(t)) z = t.replace(/\./g, '').replace(',', '.'); else if (/^\d+,(\d{1,2}|\d{4,})$|^0,\d+$/.test(t) || ((eu || dec) && /^\d{1,3},\d{3}$/.test(t))) z = t.replace(',', '.'); else if (eu && /^\d{1,3}(\.\d{3})+$/.test(t) && !/^0/.test(t)) z = t.replace(/\./g, ','); if (z !== t) n++; return z; };
+    const T = /\d[\d.,]*\d|\d/g;
+    rows.forEach(r => {
+      const sg = /gravity|\bs\.?g\b/i.test(r.n); r.v = String(r.v || '').replace(T, t => fix(t, sg)); r.r = String(r.r || '').replace(T, t => fix(t, sg));
+      /* 7.200 beside a range of 4,000 to 11,000 can only be 7,200 */
+      if (/^\d{1,3}\.\d{3}$/.test(r.v) && /\d,\d{3}/.test(r.r)) { const g = range(r.r), v = parseFloat(r.v), m = g && (g.hi ?? g.lo); if (m && v < m / 100 && v * 1000 < m * 30) { r.v = r.v.replace('.', ','); n++; } }
+    });
+    return n;
   };
   const place = (x, r) => {
     const { v, op } = x, lo = r.lo, hi = r.hi;
@@ -204,12 +217,11 @@ const RX = {};
       const r = rows[i];
       if (!String(r.n || '').trim()) o.is.push('Name is missing.');
       if (!String(r.v || '').trim()) o.is.push('Value is missing.');
-      if (o.x?.odd) o.is.push('Is the comma a decimal point? Please write it with a dot.');
       if (r.r && !range(r.r)) o.is.push('This range could not be read as one low and high limit, so it will not be used.');
       if (T && r.q) {
         const q = flat(r.q);
         if (!T.includes(q)) o.is.push('The quoted line was not found word for word in your report.');
-        else if (!q.includes(flat(r.v))) o.is.push('This value is not in the quoted line.');
+        else if (!q.replace(/[,\s]/g, '.').includes(flat(r.v).replace(/[,\s]/g, '.'))) o.is.push('This value is not in the quoted line.');
       }
       if (r.dbl) o.is.push(r.dbl);
       if (o.k && o.x && o.c == null && !(o.g === 'blood' && unit(r.u) === '%')) o.is.push(r.u ? 'This unit is not recognised, so safety checks are off for this line.' : 'Add the unit. Without it, safety checks are off for this line.');
@@ -217,7 +229,8 @@ const RX = {};
         const f = /^(h|hh|high|l|ll|low)$/i.test((r.f || '').trim()) ? r.f.trim()[0].toLowerCase() : '';
         const m = { high: 'h', low: 'l', in: '' }[place(o.x, o.rg)];
         if (m != null && f && f !== m) o.is.push('The lab printed ' + (f === 'h' ? 'High' : 'Low') + ', but the value and range say otherwise.');
-        if (m && !f && rows.some(z => z.f)) o.is.push('Outside its range, but no High or Low mark was read. Check the numbers.');
+        if (m && !f && !r.sure && rows.some(z => z.f)) o.is.push('Outside its range, but no High or Low mark was read. Check the numbers.');
+        if (r.sure != null && /^\d{3,}$/.test(r.v) && /\.\d/.test(r.r) && o.rg.hi && o.x.v > o.rg.hi * 3 && [10, 100].some(k => o.x.v / k > (o.rg.lo || 0) / 2 && o.x.v / k < o.rg.hi * 2)) o.is.push('A decimal point may be missing here. Check it against the picture.');
         const top = o.rg.hi ?? o.rg.lo * 3;
         if (o.x.v > top * 20 || (o.rg.lo > 0 && o.x.v < o.rg.lo / 20)) o.is.push('Very far from its range. Check the decimal point and unit.');
       }
@@ -270,7 +283,7 @@ const RX = {};
     return P;
   };
   const sizes = q => [...clean(q).matchAll(/(\d+(?:\.\d+)?)(?:\s*[x×]\s*(\d+(?:\.\d+)?))?(?:\s*[x×]\s*\d+(?:\.\d+)?)?\s*(mm|cm)\b/gi)].map(m => ({ a: +m[1] * (/cm/i.test(m[3]) ? 10 : 1), b: +(m[2] || m[1]) * (/cm/i.test(m[3]) ? 10 : 1), t: m[0] }));
-  Object.assign(RX, { C, G, BANDS, keyOf, unit, canon, value, range, place, read, out, checks, egfr, derived, patterns, sizes, pick, clean });
+  Object.assign(RX, { AL, tidy, C, G, BANDS, keyOf, unit, canon, value, range, place, read, out, checks, egfr, derived, patterns, sizes, pick, clean });
 }
 /* Invented reports so the app opens working. */
 RX.SAMPLES = (() => {

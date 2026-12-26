@@ -347,7 +347,22 @@ const say = async () => {
 const fill = () => { const d = D('in'), w = D('inWrap'); if (!d.open) return; d.style.height = w.style.height = ''; const h = innerHeight, bad = e => Math.abs(e.getBoundingClientRect().height - h) > h * .15; if (bad(d) || bad(w) || D('inStage').clientHeight < 120) d.style.height = w.style.height = h + 'px'; };
 addEventListener('resize', () => fill());
 const close = () => { cancelAnimationFrame(raf); raf = 0; token++; if (A) A.auto = 0; A?.stop?.(); penMode(false); if (root) { world.remove(root); kill(root); root = null; stage = null; } blank(); document.documentElement.classList.remove('in3d'); if (D('in').open) D('in').close(); };
+/* Live side by side: a usual body on the left, this report on the right. One renderer is shared with the full view. */
+let LV = null; const live = async (cv, sc, R, o = {}) => {
+  LV?.stop(); const me = LV = { on: true, vis: true, stop() { me.on = false; cancelAnimationFrame(me.f); me.io?.disconnect(); if (me.s) { me.w.remove(me.s.group); kill(me.s.group); me.s = null; } } }; cv.style.opacity = 0;
+  try { await script(TH); boot(); } catch { return; } if (!me.on) return; const w = me.w = new T.Scene(), c2 = new T.PerspectiveCamera(32, 1, .02, 60), x = cv.getContext('2d'), k = new T.DirectionalLight(0xfff0e2, 2.1), r = new T.DirectionalLight(0x8fd6ff, 1.3); w.environment = env; k.position.set(-3, 5, 6); r.position.set(4, 1, -5); w.add(k, r, new T.HemisphereLight(0xd6f3f2, 0x40211c, .5));
+  const a0 = A; A = { ...(A || {}), gfr: o.gfr }; try { me.s = MICRO[sc](RX.pick(R), o.fat); } finally { if (a0 && D('in').open) A = a0; } w.add(me.s.group); let t = 4, prev = 0, q = Math.min(devicePixelRatio || 1, 2), sl = 0, n = 0; const S = me.s;
+  const draw = dt => {
+    const b = cv.getBoundingClientRect(), W = Math.round(b.width * q), H = Math.round(b.height * q); if (!W || !H) return; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } const gap = Math.round(2 * q), hw = (W - gap) >> 1, asp = hw / H; sw = 0; rd.setPixelRatio(1); rd.setSize(hw, H, false);
+    c2.aspect = asp; c2.updateProjectionMatrix(); const d = S.cam ? 8.2 : S.r / Math.sin(16 * Math.PI / 180) * (asp < 1 ? 1 / Math.max(.62, asp) : 1) * .98, yaw = S.cam ? 0 : (S.yaw || 0) + (calm ? 0 : Math.sin(t * .22) * .22), pt = S.cam ? 0 : S.pitch || 0, c = S.cam ? V(0, 0, -3) : S.c; c2.position.set(c.x + Math.sin(yaw) * Math.cos(pt) * d, c.y + Math.sin(pt) * d, c.z + Math.cos(yaw) * Math.cos(pt) * d); c2.lookAt(c);
+    const m0 = mixV; for (const m of [0, 1]) { mixV = m; S.update?.(t, dt, 1); rd.render(w, c2); const X = m ? hw + gap : 0, gr = x.createRadialGradient(X + hw / 2, H * .45, 0, X + hw / 2, H * .45, Math.max(hw, H) * .8); gr.addColorStop(0, '#1c6670'); gr.addColorStop(.5, '#0a4249'); gr.addColorStop(1, '#06282d'); x.fillStyle = gr; x.fillRect(X, 0, hw, H); x.drawImage(rd.domElement, X, 0); } mixV = m0; x.fillStyle = '#06282d'; x.fillRect(hw, 0, gap, H); cv.style.opacity = 1;
+  };
+  const loop = now => { if (!me.on) return; me.f = requestAnimationFrame(loop); if (!me.vis || D('in').open || document.hidden) { prev = now; return; } const el = now - prev; if (el < 30) return; prev = now; const dt = Math.min(.05, el / 1000); t += dt; draw(dt); if (++n > 10 && el < 500) { sl = sl * .9 + el * .1; if (sl > 60 && q > .8) { q *= .8; n = 0; sl = 0; } } };
+  me.io = new IntersectionObserver(e => me.vis = e[0].isIntersecting); me.io.observe(cv); if (calm) { draw(0); return; } me.f = requestAnimationFrame(loop);
+};
+const LEG = {}; for (const k in TOPIC) TOPIC[k].forEach(t => LEG[t[0]] = t[5]);
 window.Inside = {
+  live, legend: s => LEG[s] || [], stopLive: () => LV?.stop(),
   has: o => !!DOES[o], kind: q => KIND.find(k => k[0].test(q))[2],
   async open(a) {
     A = a; steps = build(); at = 0; D('inTabs').innerHTML = steps.map((s, i) => '<button data-s="' + i + '" aria-pressed="false">' + s.tab + '</button>').join(''); document.documentElement.classList.add('in3d'); blank(); if (!D('in').open) D('in').showModal(); fill(); D('inMsg').textContent = 'Loading 3D...'; const s = a.find ? steps.findIndex(s => s.f === a.find) : a.key ? steps.findIndex(s => s.id === 'micro' && (TOPIC[a.org] || []).find(t => t[0] === s.s)?.[1].includes(a.key)) : 0;

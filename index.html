@@ -89,9 +89,9 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
 #vCheck{padding-block:32px 60px;max-width:840px;margin:auto}#vCheck.w{padding-inline:18px}.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin:20px 0 10px}
 .dr{border-top:1px solid var(--line);padding:6px 0}.dr .see{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 48px;gap:2px 14px;align-items:center;width:100%;text-align:start;background:none;border:0;min-height:52px;padding:6px 0}.dr .see b{font-variant-numeric:tabular-nums}.dr .see small{display:block;color:var(--soft);font-size:14px}.dr .see u{font-size:14.5px;color:var(--in);text-align:end}
 .dr .c{display:none;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.3fr) 44px;gap:8px;padding:8px 0}.dr.ed .c{display:grid}.dr.ed .see{display:none}.dr .c button{border:0;background:none;font-size:22px;min-height:44px}
-.dr .q{display:none;font-size:14px;color:var(--soft);overflow-wrap:anywhere}.dr.ed .q,.fdr .q{display:block}.dr .i{color:var(--out);font-weight:600;font-size:15px}.dr.bad{background:light-dark(#fff3ee,#321c17);margin-inline:-14px;padding-inline:14px;border-radius:12px}
+.dr .sp{display:none;width:100%;max-height:74px;object-fit:contain;object-position:left;border-radius:8px;margin:2px 0 8px;background:#fff}.dr.ed .sp{display:block}.dr .q{display:none;font-size:14px;color:var(--soft);overflow-wrap:anywhere}.dr.ed .q,.fdr .q{display:block}.dr .i{color:var(--out);font-weight:600;font-size:15px}.dr.bad{background:light-dark(#fff3ee,#321c17);margin-inline:-14px;padding-inline:14px;border-radius:12px}
 #shots{display:flex;gap:10px;overflow-x:auto;margin-top:14px}#shots img{max-height:300px;border-radius:12px;border:1px solid var(--line)}
-@media(max-width:600px){.dr .c{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.dr .c>:first-child{grid-column:1/3}.dr .c button{grid-column:3;grid-row:1}.dr .c>:nth-child(4){grid-column:1/-1}}
+@media(max-width:600px){.dr .see{grid-template-columns:minmax(0,1.1fr) minmax(0,1.25fr) 36px}.dr .c{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.dr .c>:first-child{grid-column:1/3}.dr .c button{grid-column:3;grid-row:1}.dr .c>:nth-child(4){grid-column:1/-1}}
 </style>
 <div id="vCheck" class="w" hidden>
   <h2 id="dt"></h2><p id="chk" style="margin-top:8px"></p><div id="shots"></div>
@@ -117,6 +117,12 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:18px}#cards button{display:grid;grid-template-columns:76px minmax(0,1fr);gap:0 16px;align-items:center;text-align:start;border:1px solid var(--line);border-radius:18px;background:var(--bg);padding:14px;min-height:116px}#cards img{width:76px;height:84px;object-fit:contain}#cards p{font-size:14.5px;line-height:1.4;color:var(--soft);margin:2px 0 5px}
 #cards img.mc{height:76px;object-fit:cover;border-radius:14px}#pats{margin-top:8px}.pat{display:grid;grid-template-columns:300px minmax(0,1fr);gap:8px 32px;padding:26px 0;border-top:1px solid var(--line)}.pat:first-child{border:0}.pat img{width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:20px}.pat h3{font-size:21px}.pat p{margin:6px 0 12px}.pat .b{margin-top:14px}
 .fd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;padding:20px 0;border-top:1px solid var(--line)}.fd q{display:block;color:var(--soft);font-size:15px;margin:6px 0 10px;max-width:66ch}
+#stT{display:flex;gap:8px;overflow-x:auto;margin:16px -18px 0;padding:2px 18px 4px;scrollbar-width:none}#stT button{flex:none;min-height:44px;border:0;border-radius:22px;padding:8px 16px;background:var(--panel);font-weight:600;font-size:15px}#stT [aria-pressed=true]{background:var(--act);color:var(--acti)}
+#stC{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px 40px;margin-top:14px;align-items:start}#stV{position:sticky;top:76px;background:var(--bg);z-index:2}#stP{position:relative;border-radius:20px;overflow:hidden;background:#0a4249;aspect-ratio:1.45}#stP img,#stP canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#stP canvas{transition:opacity .35s}#stP img[src=""]{display:none}
+#stP span{position:absolute;top:12px;left:12px;background:#06282dcc;color:#fff;font-weight:600;font-size:14.5px;padding:4px 12px;border-radius:14px}#stP span+span{left:calc(50% + 12px);background:#ffb59b;color:#06282d}#stL{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14.5px;padding:10px 2px}#stL i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid var(--soft)}
+#stH{font-size:22px}#stS{list-style:none;margin:8px 0 0;padding:0}#stS li>*{display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 12px;width:100%;text-align:start;border:0;background:none;padding:14px 0;border-top:1px solid var(--line)}#stS i{font-style:normal;font-weight:700;width:32px;height:32px;border-radius:50%;display:grid;place-content:center;background:var(--panel);grid-row:1/3}#stS b{font-size:17px;line-height:1.3;padding-top:4px}#stS small{display:block;font-size:16px;margin-top:4px;grid-column:2}#stS [aria-pressed=true] i{background:#ffb59b;color:#06282d}#stS em{display:block;font-style:normal;font-weight:600;margin-top:8px}
+#stN{background:var(--panel);border-radius:16px;padding:14px 16px;margin-top:6px}#stB{margin-top:18px}
+@media(max-width:760px){#stC{grid-template-columns:minmax(0,1fr);gap:4px}#stV{top:64px;margin-inline:-18px;padding-inline:18px}#stP{aspect-ratio:1.5;max-height:34vh;width:100%}}
 @media(max-width:760px){#about{grid-template-columns:minmax(0,1fr)}.pat{grid-template-columns:minmax(0,1fr);gap:16px}.fd{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div id="vReport" class="w" hidden>
@@ -126,6 +132,9 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
   <div class="tab" id="tOver">
     <section id="about"><div><h2>What this report is about</h2><p id="what"></p><div id="split" aria-hidden="true"></div><div id="nums"></div><p id="head" style="font-weight:600"></p><p id="sub" hidden></p><div class="row" style="margin-top:20px"><button class="b p" id="allV">See all values</button><button class="b" id="walk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg>Listen</button></div></div>
       <div id="fig"><svg id="body" viewBox="0 0 440 548" role="group" aria-label="Body map. Organs with results are labelled."></svg><p id="tapT"></p><ul id="going"></ul></div></section>
+    <section id="sStory"><h2>What is going on</h2><p class="s" id="stI" style="margin-top:6px"></p><div id="stT" role="group" aria-label="Topics"></div>
+      <div id="stC"><div id="stV"><div id="stP"><img alt=""><canvas aria-hidden="true"></canvas><span>Usual</span><span></span></div><div id="stL"></div></div>
+        <div id="stX"><h3 id="stH"></h3><ol id="stS"></ol><p id="stN" hidden></p><div class="row" id="stB"><button class="b" id="st3">Look inside in 3D</button><button class="b p" id="stGo"></button></div></div></div></section>
     <section id="sCards"><h2>What was tested</h2><div id="cards"></div></section>
     <section id="sFind"><h2>What the report describes</h2><p class="s" id="findNote" style="margin:6px 0 14px"></p><div id="finds"></div></section>
     <section id="sPat"><h2>What stands out</h2><div id="pats"></div></section>
@@ -213,9 +222,10 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
     <div id="inNav"><button class="b" id="inBack">Back</button><button class="b p" id="inNext">Next</button><button class="b x" id="inMore">Explain more</button></div></div>
 </div></dialog>
 
-<script src="data.js?v=1798250264"></script>
-<script src="care.js?v=1798250264"></script>
-<script src="inside.js?v=1798250264"></script>
+<script src="data.js?v=1798252327"></script>
+<script src="care.js?v=1798252327"></script>
+<script src="story.js?v=1798252327"></script>
+<script src="inside.js?v=1798252327"></script>
 <script>
 {
 const $ = i => document.getElementById(i), E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -378,6 +388,26 @@ const sizeArt = f => {
   const s = z[0], cm = Math.max(3, Math.ceil(Math.max(s.a, s.b) / 10) + 1), W = 190, u = W / cm, H = Math.max(40, s.b / 10 * u + 8);
   return '<svg width="200" height="' + (H + 30) + '" viewBox="0 0 200 ' + (H + 30) + '" role="img" aria-label="' + E(s.t) + ' drawn against a centimetre rule"><ellipse cx="' + (5 + s.a / 20 * u) + '" cy="' + (H / 2) + '" rx="' + s.a / 20 * u + '" ry="' + s.b / 20 * u + '" fill="var(--out)" opacity=".85"/><path d="M5 ' + (H + 6) + 'H195' + Array.from({ length: cm + 1 }, (_, i) => 'M' + (5 + i * u) + ' ' + (H + 1) + 'v10').join('') + '" stroke="var(--ink)" stroke-width="1.5"/><text x="5" y="' + (H + 26) + '" font-size="13.5" fill="var(--ink)">0</text><text x="195" y="' + (H + 26) + '" font-size="13.5" text-anchor="end" fill="var(--ink)">' + cm + ' cm</text></svg>';
 };
+/* What is going on: one topic at a time, with a live picture of usual next to this report */
+let stR = null, stC = [], stI = 0, stSc = null;
+const story = () => {
+  stC = RX.story(R, rep); $('sStory').hidden = !stC.length; if (!stC.length) { Inside.stopLive(); return; } if (stR !== rep) { stR = rep; stI = 0; stSc = null; } stI = Math.min(stI, stC.length - 1);
+  const n = stC.filter(c => c.rows.length).length; $('stI').textContent = n ? (n > 1 ? n + ' things stand out. ' : 'One thing stands out. ') + 'The picture shows a usual body beside ' + (rep.sample ? 'this report' : 'yours') + ', drawn from the numbers.' : 'Here is what the results say about your body.';
+  $('stT').hidden = stC.length < 2; $('stT').innerHTML = stC.map((c, i) => '<button data-c="' + i + '" aria-pressed="' + (i === stI) + '">' + E(c.tab) + '</button>').join(''); chapter();
+};
+const chapter = () => {
+  const c = stC[stI]; $('stH').textContent = c.t; $('stS').innerHTML = c.steps.map((s, i) => { const t = '<i>' + (i + 1) + '</i><b>' + E(s.h) + '</b><small>' + E(ND(s.t)) + (s.q ? '<em>Ask: ' + E(s.q) + '</em>' : '') + '</small>'; return '<li>' + (s.sc ? '<button data-s="' + i + '">' + t + '</button>' : '<div>' + t + '</div>') + '</li>'; }).join('');
+  $('stN').hidden = !c.tie; $('stN').innerHTML = c.tie ? '<b>How it connects.</b> ' + E(c.tie) : ''; $('st3').hidden = !Inside.has(c.org); const nx = stC[stI + 1]; $('stGo').hidden = !nx; if (nx) $('stGo').textContent = 'Next: ' + nx.tab;
+  scene(c.steps.findIndex(s => s.sc));
+};
+const scene = i => {
+  const c = stC[stI], s = c.steps[i]; $('stS').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === i)); $('stV').hidden = !s; if (!s) { Inside.stopLive(); stSc = null; return; }
+  const k = rep.id + s.sc + JSON.stringify(rep.rows.map(r => r.v)); if (k === stSc) return; stSc = k; const P = $('stP'); P.children[0].src = 'art/m-' + s.sc + '.webp'; P.children[3].textContent = rep.sample ? 'This report' : 'Yours'; $('stL').innerHTML = Inside.legend(s.sc).map(l => '<span><i style="background:' + l[0] + '"></i>' + l[1] + '</span>').join(''); const cr = RX.pick(R)('crea');
+  Inside.live(P.children[1], s.sc, R, { gfr: cr && +rep.age >= 18 && rep.sex ? RX.egfr(cr.c, +rep.age, rep.sex === 'F') : null });
+};
+$('stT').onclick = e => { const i = e.target.dataset.c; if (i == null) return; stI = +i; $('stT').querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', j === stI)); e.target.scrollIntoView({ block: 'nearest', inline: 'center' }); chapter(); };
+$('stS').onclick = e => { const b = e.target.closest('[data-s]'); if (b) scene(+b.dataset.s); };
+$('stGo').onclick = () => { $('stT').children[stI + 1].click(); $('sStory').scrollIntoView({ block: 'start' }); }; $('st3').onclick = () => { const c = stC[stI]; inside(c.org, { key: c.key }); };
 const finds = () => {
   const F = rep.finds || []; $('sFind').hidden = !F.length; if (!F.length) return;
   $('findNote').textContent = rep.sample ? 'Sample wording. The quoted line is the report; the sentence above it is the plain version.' : site ? 'Quoted lines are from your report.' : 'Quoted lines are from your report. The plain sentences were written by Claude, so check them with your doctor.';
@@ -449,7 +479,7 @@ const render = () => {
   $('urgent').hidden = !cr.length;
   if (cr.length) $('urgent').textContent = cr.map(o => o.name + ' ' + o.v + ' ' + o.u).join(', ') + (D ? ': at or past published adult critical limits. Confirm specimen integrity and act per local policy.' : ': contact your doctor or the lab now, even if you feel fine. For chest pain, trouble breathing, fainting, confusion or heavy bleeding, call emergency services (911 in the US).');
   drawBody(m); going(m, P); focus(m); finds(); extra(D);
-  $('sPat').hidden = !P.length;
+  story(); $('sPat').hidden = !P.length || !D;
   $('pats').innerHTML = P.map(p => { const o = p.rows[0], g = o && o.org; return '<div class="pat">' + (o ? pic(o.g) : '<span></span>') + '<div><h3>' + E(p.t) + '</h3><p>' + E(D ? p.d : p.p) + '</p><div class="chips">' + p.rows.filter(o => D || RX.out(o)).map(o => '<button class="chip" data-go="' + o.i + '">' + E(o.name) + ' ' + (RX.out(o) ? '<b>' + E(o.v) + '</b>' : E(o.v)) + '</button>').join('') + '</div>' + (g && Inside.has(g) ? '<button class="b" data-ino="' + g + '" data-key="' + o.k + '">See what is happening</button>' : '') + '</div></div>'; }).join('');
   $(D ? 'tOver' : 'tNext').insertBefore($('sBrief'), D ? $('sCards') : $('sAsk')); $('tabs').children[1].hidden = !R.length; if (!R.length && S.tab === 'vals') S.tab = 'over'; tab(S.tab);
   $('sRes').hidden = !R.length; list(); calc();
@@ -489,15 +519,34 @@ const busy = t => { if (ctl) { $('prog').textContent = t; if (S.view !== 'read')
 const accept = (j, src, text) => {
   const s = x => String(x ?? '').slice(0, 600);
   const d = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: s(j.title).slice(0, 80) || 'Medical report', date: /^\d{4}-\d\d-\d\d$/.test(j.date) ? j.date : '', person: S.mine[0]?.person || 'Me', age: j.age > 0 && j.age < 125 ? j.age : '', sex: ['F', 'M'].includes(j.sex) ? j.sex : '', fasting: j.fasting === true, src,
-    rows: (Array.isArray(j.rows) ? j.rows : []).slice(0, 200).map(r => ({ n: s(r.n), v: s(r.v), u: s(r.u), r: s(r.r), f: s(r.f).slice(0, 12), s: s(r.s), q: s(r.q), dbl: r.dbl || '' })),
+    rows: (Array.isArray(j.rows) ? j.rows : []).slice(0, 200).map(r => ({ n: s(r.n), v: s(r.v), u: s(r.u), r: s(r.r), f: s(r.f).slice(0, 12), s: s(r.s), q: s(r.q), dbl: r.dbl || '', sure: r.sure || 0, alts: r.alts || [] })),
     finds: (Array.isArray(j.finds) ? j.finds : []).slice(0, 60).map(f => ({ o: ORG[f.o] ? f.o : 'other', side: ['left', 'right', 'both'].includes(f.side) ? f.side : '', ok: f.ok === true, q: s(f.q), p: s(f.p) })) };
+  RX.tidy(d.rows);
   if (!d.rows.length && !d.finds.length) throw { say: 'No results were found in that. Is it a medical report, and is it readable?' };
   S.dSrc = text || ''; S.xtra = []; d.skip = (j.skip || []).slice(0, 12); S.orig = JSON.stringify(d.rows.map(r => [r.n, r.v, r.u, r.r])); review(d);
 };
 const readText = async (t, src, low) => {
-  if (!sample) { const i = RX.about(t), finds = i.imaging ? RX.narr(t) : [], rows = i.imaging && finds.length ? [] : RX.parse(t); if (!rows.length && !finds.length) throw { say: 'No results were recognised in that. Try a clearer photo, or type the results in.' }; finds.forEach(f => { f.p = f.ok ? 'The report describes this as normal.' : 'The report mentions: ' + Inside.kind(f.q).toLowerCase() + '.'; }); const seen = {}, uq = finds.filter(f => { const k = f.o + f.side + f.ok + Inside.kind(f.q); if (!f.ok && seen[k]) return false; seen[k] = 1; return true; }); accept({ title: i.title || (i.imaging ? 'Imaging report' : 'Lab results'), date: i.date, age: i.age, sex: i.sex, skip: i.imaging && finds.length ? [] : (RX.parse(t), RX.parse.skipped.filter((x, n, a) => a.indexOf(x) === n)), rows: (rows || []).map(r => ({ ...r, dbl: low?.(r) || '' })), finds: uq }, src, src === 'photo' ? '' : t); return; } busy('Reading the report. This can take a minute.'); accept(await sample.json(SCHEMA + '\n\nReport text:\n<report>\n' + t.slice(0, 120000) + '\n</report>', { signal: ctl.signal, modelTier: 'complex' }), src, t); };
-/* Photos on the website: read on this device, twice, and compared */
+  if (!sample) { const i = RX.about(t), finds = i.imaging ? RX.narr(t) : [], rows = i.imaging && finds.length ? [] : RX.parse(t); if (!rows.length && !finds.length) throw { say: 'No results were recognised in that. Try a clearer photo, or type the results in.' }; finds.forEach(f => { f.p = f.ok ? 'The report describes this as normal.' : 'The report mentions: ' + Inside.kind(f.q).toLowerCase() + '.'; }); const seen = {}, uq = finds.filter(f => { const k = f.o + f.side + f.ok + Inside.kind(f.q); if (!f.ok && seen[k]) return false; seen[k] = 1; return true; }); accept({ title: i.title || (i.imaging ? 'Imaging report' : 'Lab results'), date: i.date, age: i.age, sex: i.sex, skip: i.imaging && finds.length ? [] : (RX.parse(t), RX.parse.skipped.filter((x, n, a) => a.indexOf(x) === n)), rows: (rows || []).map(r => { r.dbl = low?.(r) || ''; return r; }), finds: uq }, src, src === 'photo' ? '' : t); return; } busy('Reading the report. This can take a minute.'); accept(await sample.json(SCHEMA + '\n\nReport text:\n<report>\n' + t.slice(0, 120000) + '\n</report>', { signal: ctl.signal, modelTier: 'complex' }), src, t); };
+/* Photos on the website: read on this device by two separate readers, and compared */
+let rdr = null; const strips = new Map();
+const reader = () => rdr ??= new Promise((y, n) => { const w = new Worker('ocr/worker.js'); w.onerror = () => n({ old: 1 }); w.onmessage = e => { if (e.data.t === 'ready') { w.onerror = null; y(w); } else if (e.data.t === 'err') n({ old: 1 }); }; w.postMessage({ t: 'load' }); }).catch(e => { rdr = null; throw e; });
+const strip = (c, l) => { const h = l.h * 1.5, a = Math.atan2(l.z.y - l.a.y, l.z.x - l.a.x || 1), w = Math.hypot(l.r - l.l, (l.r - l.l) * Math.tan(a)) + h, k = Math.min(1, 1000 / w), o = document.createElement('canvas'); o.width = w * k; o.height = h * k; const x = o.getContext('2d'); x.scale(k, k); x.translate(h / 2, h / 2); x.rotate(-a); x.translate(-l.l, -(l.a.y + (l.l - l.a.x) * Math.tan(a))); x.drawImage(c, 0, 0); return o.toDataURL('image/jpeg', .8); };
+$('file').addEventListener('click', () => { if (site) (RX.lines ? Promise.resolve() : lib('ocr/rows.js')).then(reader).catch(() => {}); });
 const ocr = async bl => {
+  busy('Getting the reader ready. The first time takes a little longer.'); let W; const sig = ctl.signal; try { if (!RX.lines) await lib('ocr/rows.js'); W = await reader(); } catch (e) { if (sig.aborted) throw { code: 'cancelled' }; return ocrOld(bl); } if (sig.aborted) throw { code: 'cancelled' };
+  let txt = ''; const inf = new Map(); strips.clear();
+  for (let i = 0; i < bl.length; i++) {
+    const pg = bl.length > 1 ? ' Page ' + (i + 1) + ' of ' + bl.length + '.' : ''; busy('Finding the text.' + pg);
+    const im = await createImageBitmap(bl[i], { imageOrientation: 'from-image' }).catch(() => { throw { say: 'That image could not be opened. Try a JPEG or PNG photo.' }; }), k = Math.min(1, 3000 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); im.close?.(); const d = x.getImageData(0, 0, c.width, c.height).data.buffer;
+    const r = await new Promise((y, n) => { const no = () => { W.terminate(); rdr = null; n({ code: 'cancelled' }); }; sig.addEventListener('abort', no, { once: true }); W.onmessage = e => { const m = e.data; if (m.t === 'step') return busy('Reading and double-checking the numbers. ' + Math.round(m.k * 100) + '%.' + pg); sig.removeEventListener('abort', no); m.t === 'page' ? y(m) : n({ say: 'This phone ran out of room to read that photo. Try a closer photo of part of the page.' }); }; W.postMessage({ t: 'page', w: c.width, h: c.height, b: d }, [d]); });
+    c.width = r.w; c.height = r.h; x.putImageData(new ImageData(new Uint8ClampedArray(r.b), r.w, r.h), 0, 0);
+    for (const l of RX.lines(r)) { txt += l.t + '\n'; const q = l.t.trim(); inf.set(q, l); if (/\d/.test(q) && RX.parse(q).length) strips.set(q, strip(c, l)); } txt += '\n'; c.width = c.height = 1;
+  }
+  blobs = bl; const low = r => { const l = inf.get(r.q); if (!l || l.ok >= .7) { r.sure = 1; return ''; } r.alts = l.alts; return 'Hard to read. Check it against the picture.'; };
+  await readText(txt, 'photo', low);
+};
+/* Older phones that cannot run the main reader */
+const ocrOld = async bl => {
   busy('Getting the reader ready. The first time takes a little longer.'); if (!window.Tesseract) await lib('vendor/tesseract.min.js');
   const at = u => new URL('vendor/' + u, location.href).href, W = await Tesseract.createWorker('eng', 1, { workerPath: at('worker.min.js'), corePath: at('tesseract-core-simd-lstm.wasm.js'), langPath: at('').replace(/\/$/, ''), workerBlobURL: false, cacheMethod: 'none' }); const stop = () => W.terminate(); ctl.signal.addEventListener('abort', stop);
   const pic = async (b, w) => { const im = await createImageBitmap(b, { imageOrientation: 'from-image' }).catch(() => { throw { say: 'That image could not be opened. Try a JPEG or PNG photo.' }; }), k = Math.min(3, w / im.width), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; const x = c.getContext('2d'); x.filter = 'grayscale(1) contrast(1.25)'; x.drawImage(im, 0, 0, c.width, c.height); return c; };
@@ -566,7 +615,7 @@ const issues = () => {
 };
 const drawRows = () => {
   const K = S.draft.skip || []; $('skip').hidden = !K.length; $('skip').innerHTML = '<p style="font-weight:600;color:var(--out);margin-top:14px">' + K.length + ' line' + (K.length > 1 ? 's' : '') + ' could not be read. Add ' + (K.length > 1 ? 'them' : 'it') + ' by hand if ' + (K.length > 1 ? 'they are results' : 'it is a result') + ':</p>' + K.map(k => '<p class="s">' + E(ND(k)) + '</p>').join('');
-  $('rows').innerHTML = S.draft.rows.map((r, i) => '<div class="dr' + (r.n ? '' : ' ed') + '"><button class="see" data-ed="' + i + '"><span>' + E(r.n) + '</span><span><b>' + E(r.v) + '</b> ' + E(r.u) + (r.r ? '<small>Range ' + E(rt(r.r)) + '</small>' : '') + '</span><u>Edit</u></button><div class="c">' + [['n', 'Test', ' list="names"'], ['v', 'Result', ''], ['u', 'Unit', ''], ['r', 'Range, like 3.5-5.0', '']].map(([k, l, x]) => '<input data-r="' + i + '" data-k="' + k + '" value="' + E(r[k]) + '" placeholder="' + l + '" aria-label="' + l + '"' + x + '>').join('') + '<button data-rm="' + i + '" aria-label="Remove ' + E(r.n) + '">×</button></div>' + (r.q ? '<div class="q">Report line: ' + E(ND(r.q)) + '</div>' : '') + '<div class="i"></div></div>').join('');
+  $('rows').innerHTML = S.draft.rows.map((r, i) => '<div class="dr' + (r.n ? '' : ' ed') + '"><button class="see" data-ed="' + i + '"><span>' + E(r.n) + '</span><span><b>' + E(r.v) + '</b> ' + E(r.u) + (r.r ? '<small>Range ' + E(rt(r.r)) + '</small>' : '') + '</span><u>Edit</u></button><div class="c">' + [['n', 'Test', ' list="names"'], ['v', 'Result', ''], ['u', 'Unit', ''], ['r', 'Range, like 3.5-5.0', '']].map(([k, l, x]) => '<input data-r="' + i + '" data-k="' + k + '" value="' + E(r[k]) + '" placeholder="' + l + '" aria-label="' + l + '"' + x + '>').join('') + '<button data-rm="' + i + '" aria-label="Remove ' + E(r.n) + '">×</button></div>' + (strips.has(r.q) ? '<img class="sp" src="' + strips.get(r.q) + '" alt="This line in your photo">' : r.q ? '<div class="q">Report line: ' + E(ND(r.q)) + '</div>' : '') + '<div class="i"></div></div>').join('');
   issues();
 };
 const review = d => {
@@ -577,7 +626,7 @@ const review = d => {
   $('dFinds').innerHTML = (d.finds || []).length ? '<h3 style="margin:24px 0 8px">What the report says</h3>' + d.finds.map((f, i) => '<div class="dr fdr"><b>' + E(nmf(f)) + '</b><p>' + E(ND(f.p)) + '</p><div class="q">Report line: ' + E(ND(f.q)) + '</div><label class="row" style="min-height:44px"><input type="checkbox" data-fo="' + i + '"' + (f.ok ? ' checked' : '') + '> Described as normal</label></div>').join('') : '';
   drawRows();
 };
-const openAdd = () => { S.draft = null; S.dSrc = ''; blobs = []; $('msg').textContent = ''; $('file').value = ''; view('home'); };
+const openAdd = () => { S.draft = null; S.dSrc = ''; blobs = []; strips.clear(); $('msg').textContent = ''; $('file').value = ''; view('home'); };
 
 /* Summary */
 const summary = () => {
@@ -674,7 +723,7 @@ $('save').onclick = async () => {
   if (rows.some(r => !r.n.trim() || !r.v.trim())) { $('saveMsg').textContent = 'Every line needs a test name and a result.'; return; }
   if (!rows.length && !d.finds.length) { $('saveMsg').textContent = 'Add at least one result.'; return; }
   if (['text', 'photo'].includes(d.src) && S.orig) { const o = JSON.parse(S.orig), left = o.filter(a => !rows.some(r => a[0] === r.n && a[1] === r.v && a[2] === r.u && a[3] === r.r)).length; S.acc = { id: 'acc', rows: S.acc.rows + o.length, fixed: S.acc.fixed + left }; store(S.acc, 'acc').catch(() => {}); } S.orig = '';
-  d.rows = rows.map(({ dbl, ...r }) => r); delete d.skip; $('save').disabled = true; let bad = '';
+  d.rows = rows.map(({ dbl, sure, alts, ...r }) => r); strips.clear(); delete d.skip; $('save').disabled = true; let bad = '';
   if (S.xtra?.length && !$('xtra').hidden && $('xt').checked) { let i = 0; for (const x of S.xtra) { const c = r => { const { q, ...z } = r; return { ...z, q: '' }; }; try { await persist({ id: d.id + 'h' + i++, title: 'Lab results', date: x.date, person: d.person, age: x.age, sex: d.sex || x.sex, fasting: false, src: 'record', rows: x.rows.map(c), finds: [] }); } catch { bad = 'Some earlier dates were not saved.'; } } } S.xtra = [];
   try { await persist(d); } catch { bad = 'Shown, but not saved. It will be gone when this page closes.'; }
   S.cur = d.id; S.org = ''; S.open = {}; S.draft = null; $('paste').value = ''; S.tab = 'over'; render(); view('report'); if (bad) { $('due').hidden = false; $('due').textContent = bad; }
@@ -700,7 +749,7 @@ use('sample').then(async s => { sample = s; imgOK = !!(await s?.limits().catch((
 $('priv').innerHTML = site ? '<b>Private.</b> Your report is read on your own device. It is not uploaded or stored anywhere.' : '<b>Private.</b> Claude reads your report to explain it. This app does not store it unless you ask it to.';
 $('pvL').innerHTML = (site ? ['Photos, PDFs and text are read by your own browser. Your report never leaves your device.', 'Nothing is stored. When you close or reload the page, your report is gone.', 'If you want to keep reports, you can turn that on. They then stay in this browser only, and you can erase them at any time.', 'There are no accounts, ads or trackers. The page is hosted on GitHub, which can see that a page was visited, like any web host, but not your report.'] : ['Your photo, PDF or text is sent to Claude on your own account so it can be read. Your Claude privacy settings apply.', 'This app does not store your report. When you close or reload it, the report is gone.', 'If you want to keep reports, you can turn that on. You can erase them at any time.', 'Names, addresses and ID numbers are not needed. Cover them first if you prefer.']).map(t => '<li>' + t + '</li>').join('');
 $('keepT').textContent = site ? 'Keep my reports in this browser' : 'Keep my reports in my private area'; $('where').textContent = 'Nothing is kept. Reports disappear when you close or reload this page.';
-if (site) { $('sAsk').hidden = true; $('readRule').textContent = 'Photos, PDFs and pasted text are read on your device and matched to a list of known tests. No AI is used. Photos are read twice and compared, and you confirm every row. In imaging reports, anything not clearly described as normal is marked to discuss.'; }
+if (site) { $('sAsk').hidden = true; $('readRule').textContent = 'Photos, PDFs and pasted text are read on your device and matched to a list of known tests. Photos are read on your device by two separate text readers that check each other. Numbers they disagree on are read again, and marked if still unclear. You confirm every row. In imaging reports, anything not clearly described as normal is marked to discuss.'; }
 const saver = { save: async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } };
 use('downloads').then(d => { if (site) d = saver; dls = d; $('dl').hidden = $('shareF').hidden = !d; if (d) render(); });
 use('tts').then(t => { tts = t; });
@@ -715,6 +764,6 @@ Promise.all([use('db'), use('user')]).then(async ([d, u]) => {
 </script>
 <script>
 /* Loads the newest version if the phone kept an old copy. Only on the home page, never with a report open. */
-(() => { const V = '1798250264', chk = () => { if (location.hash && location.hash !== '#home') return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || location.hash === '#home')) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
+(() => { const V = '1798252327', chk = () => { if (location.hash && location.hash !== '#home') return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || location.hash === '#home')) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
 </script>
 </body></html>
