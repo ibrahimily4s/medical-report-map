@@ -5,7 +5,7 @@
 const TH = window.claude?.use ? 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js' : 'vendor/three.min.js';
 const D = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-let T, rd, cam, env, world, root, stage = null, raf = 0, last = 0, clock = 0, A = null, steps = [], at = 0, mixV = 1, openV = 0, token = 0;
+let qual = 1, slow = 0, seen = 0, T, rd, cam, env, world, root, stage = null, raf = 0, last = 0, clock = 0, A = null, steps = [], at = 0, mixV = 1, openV = 0, token = 0;
 const cache = {}, view = { yaw: 0, pitch: .1, d: 5, t: null }, want = { yaw: 0, pitch: .1, d: 5, t: null }; let spin = true, picked = null;
 
 /* ---------- words ---------- */
@@ -58,7 +58,7 @@ const COL = { brain: 0xd9a19a, thyroid: 0xc9654a, larynx: 0xd9d6c4, trachea: 0xd
 const PC = [[/^veins|^rv$|^vc$|^hv$/, 0x4a6fb0], [/portal/, 0x6a62b5], [/^arteries|^aorta|^ra$|^ha$/, 0xd0392d], [/^pa$/, 0x5b7ec0], [/^pv$/, 0xc9473d], [/^cor$/, 0xe0a13c], [/^pyr/, 0xc96a4e], [/^column/, 0xd59a78], [/^cortex/, 0xa9483c], [/^capsule_/, 0x9c4a40], [/^pelvis_|^ureter/, 0xe6c56a], [/^hilum_/, 0xe0b27a], [/valve/, 0xf0dcc0], [/^pap|^septum/, 0xc9574b], [/atrium/, 0xc05a52], [/^air|^trachea/, 0xe8dccb], [/^lig/, 0xe3cfae], [/spongy/, 0xc7473c], [/^menis|^cart/, 0xa9cfd6], [/^duct/, 0xf1d58a], [/^tube|^cervix/, 0xd98a96], [/^ovary/, 0xefc9b4], [/^duo|jej|ileum/, 0xe2a797], [/orif|trig/, 0xb85a4a], [/^tz|^cz/, 0xd89c74], [/^sv|^vas/, 0xd9b28a], [/^larynx/, 0xd9d6c4]];
 const NOISE = 'varying vec3 vPp;float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}float fb(vec3 p){return n3(p)*.55+n3(p*2.1)*.3+n3(p*4.3)*.15;}';
 const tissue = (color, o = {}) => {
-  const m = new T.MeshPhysicalMaterial({ color, roughness: o.rough ?? .48, clearcoat: o.coat ?? .5, clearcoatRoughness: .3, side: T.DoubleSide, envMapIntensity: .75, transparent: true, opacity: o.op ?? 1 });
+  const m = new T.MeshPhysicalMaterial({ color, roughness: o.rough ?? .48, clearcoat: o.coat ?? .5, clearcoatRoughness: .3, side: T.DoubleSide, envMapIntensity: .75, transparent: true, opacity: o.op ?? 1 }); m.forceSinglePass = true;
   const f = (o.f ?? 9).toFixed(2), b = (o.b ?? .012).toFixed(4), rim = new T.Color(color).lerp(new T.Color(0xffb8a0), .5).multiplyScalar(o.rim ?? .35);
   m.onBeforeCompile = s => {
     s.uniforms.uRim = { value: rim };
@@ -128,11 +128,11 @@ const controls = c => {
   c.addEventListener('wheel', e => { e.preventDefault(); spin = false; want.d = clampD(want.d * Math.exp(e.deltaY * .0012)); }, { passive: false });
 };
 const clampD = d => Math.max((stage?.r || 1) * .7, Math.min((stage?.r || 1) * 9, d));
-const size = () => { const b = D('inStage').getBoundingClientRect(); if (!rd || !b.width) return; rd.setSize(b.width, b.height, false); cam.aspect = b.width / b.height; cam.updateProjectionMatrix(); if (!D('inDraw').hidden) ink(); };
+let sw = 0, sh = 0, pr = 0; const size = () => { const b = D('inStage').getBoundingClientRect(), w = Math.round(b.width), h = Math.round(b.height), q = Math.min(devicePixelRatio || 1, 2) * qual; if (!rd || !w || (w === sw && h === sh && q === pr)) return; sw = w; sh = h; pr = q; rd.setPixelRatio(q); rd.setSize(w, h, false); cam.aspect = b.width / b.height; cam.updateProjectionMatrix(); if (!D('inDraw').hidden) ink(); if (stage) rd.render(world, cam); };
 const fit = (r, k = 1) => r / Math.sin(16 * Math.PI / 180) * (cam.aspect < 1 ? 1 / Math.max(.62, cam.aspect) : 1) * 1.02 * k;
 const go = (t, d, yaw, pitch, snap) => { want.t.copy(t); want.d = d; if (yaw != null) { const w = Math.PI * 2; want.yaw = yaw + Math.round((view.yaw - yaw) / w) * w; } if (pitch != null) want.pitch = pitch; if (snap || calm) { view.t.copy(want.t); view.d = want.d; view.yaw = want.yaw; view.pitch = want.pitch; } };
 const frame = n => {
-  raf = requestAnimationFrame(frame); const dt = Math.min(.05, (n - last) / 1000 || .016); last = n; if (!calm) clock += dt; tick(dt);
+  raf = requestAnimationFrame(frame); const el = (n - last) / 1000 || .016, dt = Math.min(.05, el); last = n; /* drop resolution on slower phones instead of stuttering */ if (stage && ++seen > 20 && el < .5) { slow = slow * .9 + el * .1; if (slow > .03 && qual > .66) { qual = Math.max(.65, qual * .85); slow = 0; seen = 0; size(); } } if (!calm) clock += dt; tick(dt);
 };
 const tick = dt => {
   if (!stage) return; const k = 1 - Math.exp(-dt * 4.2);
@@ -143,6 +143,9 @@ const tick = dt => {
   if (stage.pin && !D('inTag').hidden) { const p = stage.pin.clone().project(cam), b = rd.domElement.getBoundingClientRect(), t = D('inTag'); t.style.left = Math.max(8, Math.min(b.width - t.offsetWidth - 8, (p.x * .5 + .5) * b.width + 14)) + 'px'; t.style.top = Math.max(60, Math.min(b.height - 74, (-p.y * .5 + .5) * b.height - 20)) + 'px'; }
 };
 const kill = g => g?.traverse(o => { if (o.userData.own) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => m.dispose()); });
+const blank = () => { if (rd) { rd.domElement.style.transition = 'none'; rd.domElement.style.opacity = 0; } };
+const reveal = () => { rd.render(world, cam); requestAnimationFrame(() => requestAnimationFrame(() => { rd.domElement.style.transition = calm ? 'none' : 'opacity .35s'; rd.domElement.style.opacity = 1; })); };
+const ready = async s => { world.add(s.group); try { rd.compile(world, cam); } catch {} world.remove(s.group); await new Promise(r => setTimeout(r, 60)); };
 const put = s => { if (root) { world.remove(root); kill(root); } root = s.group; world.add(root); stage = s; picked = null; };
 const tag = (h, p) => { D('inTag').hidden = !h; if (h) { D('inTag').innerHTML = h; stage.pin = p; } };
 const tap = e => {
@@ -158,6 +161,7 @@ const organStage = async (o, ghost) => {
   for (const p of P) {
     const c = (PC.find(x => x[0].test(p.id)) || [])[1] ?? COL[o], bone = /bones|marrow|joints/.test(o) && !/spongy|menis|cart/.test(p.id);
     const m = new T.Mesh(p.g, tissue(p.sub ? (PC.find(x => x[0].test(p.id)) || [])[1] ?? COL.liver : c, bone ? { rough: .75, coat: .08, f: 6, vein: .08, rim: .15 } : o === 'brain' ? { vein: .5, f: 6 } : o === 'lungs' ? { rough: .6, coat: .25, f: 11, vein: .3 } : {}));
+    m.material.polygonOffset = true; m.material.polygonOffsetFactor = p.l * 2; m.material.polygonOffsetUnits = p.l * 12;
     if (p.mir) m.scale.x = -1, m.position.x = -.09; m.userData = { ...p, op: p.sub ? .3 : 1 }; const b = p.g.boundingBox.clone(); if (p.mir) { const a = b.min.x; b.min.x = -b.max.x - .09; b.max.x = -a - .09; } m.userData.c = b.getCenter(V()); m.userData.bb = b;
     if (!p.sub && !(o === 'heart' && /aorta|pa|vc/.test(p.id)) && !(/bones|marrow/.test(o) && /tibia|fibula|femur|patella|menis|cart/.test(p.id)) && !/^ureter_/.test(p.id)) bb.union(b); M.push(m); g.add(m);
   }
@@ -305,16 +309,16 @@ const show = async i => {
   const slide = (id, label, a, b, v) => { D('inSl').hidden = !id; D('inRange').dataset.k = id || ''; D('inRange').value = v; D('inRange').setAttribute('aria-label', label); D('inA').textContent = a; D('inZ').textContent = b; };
   const micro = s.id === 'micro'; D('inMsg').textContent = 'Loading 3D...'; slide('');
   try {
-    if (micro) { const S = MICRO[s.s](RX.pick(A.R), s.fat); if (my !== token) return; put(S); spin = !S.cam; mixV = 1; openV = 0; S.spin = S.cam ? 0 : .07;
+    if (micro) { blank(); const S = MICRO[s.s](RX.pick(A.R), s.fat); await ready(S); if (my !== token) { kill(S.group); return; } put(S); spin = !S.cam; mixV = 1; openV = 0; S.spin = S.cam ? 0 : .07;
       if (S.cam) go(V(0, 0, -3), 8.2, 0, 0, 1); else { go(S.c, fit(S.r, 1.35), S.yaw, S.pitch, 1); go(S.c, fit(S.r, 1), S.yaw, S.pitch); }
       if (s.slide) { slide('mix', 'Usual to this report', 'Usual', A.rep.sample ? 'This report' : 'Yours', 100); D('inNote').textContent = 'Amounts follow the numbers. Sizes and speeds are not to scale.'; if (!calm) sweep(my); } }
     else {
-      let S = stage; const first = !S || S.micro || S.o !== o || S.key !== s.f; if (first) { S = await organStage(o, s.id === 'whole' || S?.gh); if (my !== token) return; S.key = s.f; put(S); }
-      spin = true; mixV = 1; S.openTo = 0; S.ghTo = s.id === 'whole' ? 1 : 0; let bk = /kidneys|bones|marrow/.test(o) ? 0 : 0;
+      let S = stage; const first = !S || S.micro || S.o !== o || S.key !== s.f; if (first) { blank(); S = await organStage(o, false); await ready(S); if (my !== token) { kill(S.group); return; } S.key = s.f; put(S); }
+      spin = true; mixV = 1; S.openTo = 0; S.ghTo = 0; let bk = /kidneys|bones|marrow/.test(o) ? 0 : 0;
       if (s.id === 'find') { const m = markFinding(S, s.f); S.ghTo = 0; if (m.note) D('inNote').textContent = m.note; if (m.t && m.d) { spin = false; go(S.c, fit(S.r, 1.3), 0, .1, first); go(m.t, m.d, m.yaw, .12); setTimeout(() => { if (my === token) { tag('<b>' + esc(m.k[2]) + '</b>' + (m.z ? '<span>' + esc(m.z.t) + '</span>' : ''), m.pin); } }, calm ? 0 : 900); } else go(S.c, fit(S.r), 0, .1, first); if (m.slide) slide('mix', 'Usual to reported', 'Usual', 'As reported', 100); else if (m.k[1] === 'stone' && o === 'kidneys') S.openTo = 1; if (!m.slide && OPEN[o]) slide('open', 'Open the organ', 'Whole', 'Open', S.openTo * 100); }
-      else { if (s.id === 'whole') { go(V(0, S.c.y * .55 + 1.7, -.6), 17, -.25, .05, first); setTimeout(() => { if (my !== token) return; go(S.c, fit(S.r), 0, .1); setTimeout(() => my === token && (S.ghTo = .3), 900); }, calm ? 0 : 1500); } else go(S.c, fit(S.r), 0, .1, first); if (OPEN[o]) slide('open', 'Open the organ', 'Whole', 'Open', 0); if (/thyroid|stomach|gallbladder|brain/.test(o)) D('inNote').textContent = 'Simplified shape, not a scan-based model.'; }
+      else { if (first) go(S.c, fit(S.r, 1.35), -.35, .1, 1); go(S.c, fit(S.r), 0, .1); if (OPEN[o]) slide('open', 'Open the organ', 'Whole', 'Open', 0); if (/thyroid|stomach|gallbladder|brain/.test(o)) D('inNote').textContent = 'Simplified shape, not a scan-based model.'; }
     }
-    D('inMsg').textContent = ''; if (A.mark && (s.id === 'find' ? s.f === A.find : !A.find && s.id === 'whole')) { const k = A.mark; A.mark = null; token++; stage.ghTo = 0; tag(''); seeMark(k); }
+    D('inMsg').textContent = ''; seen = 0; slow = 0; tick(0); reveal(); if (A.mark && (s.id === 'find' ? s.f === A.find : !A.find && s.id === 'whole')) { const k = A.mark; A.mark = null; token++; stage.ghTo = 0; tag(''); seeMark(k); }
   } catch (e) { if (my === token) { D('inMsg').textContent = 'The 3D view could not load here. The explanation is below.'; console.warn(e); } }
 };
 /* Shows the usual state first, then moves to the reported one */
@@ -339,11 +343,11 @@ const say = async () => {
   const my = token, a = A, d = document.createElement('div'); d.innerHTML = steps[at].b; d.querySelectorAll('.hint,q').forEach(x => x.remove()); d.querySelectorAll('.ir').forEach(x => { x.textContent = [...x.children].map(c => c.textContent).join(', ') + '. '; }); const t = steps[at].h + '. ' + [...d.children].map(x => x.textContent.trim()).join(' '); sayBtn();
   try { await a.say(t); if (A !== a || my !== token || !a.auto) return; if (at < steps.length - 1) show(at + 1); else if (a.after) { close(); a.after(); } else { a.auto = 0; sayBtn(); } } catch (e) { if (A !== a || my !== token) return; a.auto = 0; sayBtn(); if (e?.say !== '') D('inNote').textContent = e?.say || 'Voice stopped. The text is on screen.'; }
 };
-const close = () => { cancelAnimationFrame(raf); raf = 0; token++; if (A) A.auto = 0; A?.stop?.(); penMode(false); if (root) { world.remove(root); kill(root); root = null; stage = null; } if (D('in').open) D('in').close(); };
+const close = () => { cancelAnimationFrame(raf); raf = 0; token++; if (A) A.auto = 0; A?.stop?.(); penMode(false); if (root) { world.remove(root); kill(root); root = null; stage = null; } blank(); document.documentElement.classList.remove('in3d'); if (D('in').open) D('in').close(); };
 window.Inside = {
   has: o => !!DOES[o], kind: q => KIND.find(k => k[0].test(q))[2],
   async open(a) {
-    A = a; steps = build(); at = 0; D('inTabs').innerHTML = steps.map((s, i) => '<button data-s="' + i + '" aria-pressed="false">' + s.tab + '</button>').join(''); D('in').showModal(); D('inMsg').textContent = 'Loading 3D...'; const s = a.find ? steps.findIndex(s => s.f === a.find) : a.key ? steps.findIndex(s => s.id === 'micro' && (TOPIC[a.org] || []).find(t => t[0] === s.s)?.[1].includes(a.key)) : 0;
+    A = a; steps = build(); at = 0; D('inTabs').innerHTML = steps.map((s, i) => '<button data-s="' + i + '" aria-pressed="false">' + s.tab + '</button>').join(''); document.documentElement.classList.add('in3d'); blank(); if (!D('in').open) D('in').showModal(); D('inMsg').textContent = 'Loading 3D...'; const s = a.find ? steps.findIndex(s => s.f === a.find) : a.key ? steps.findIndex(s => s.id === 'micro' && (TOPIC[a.org] || []).find(t => t[0] === s.s)?.[1].includes(a.key)) : 0;
     D('inH').textContent = steps[Math.max(0, s)].h; D('inB').innerHTML = steps[Math.max(0, s)].b;
     try { await script(TH); boot(); size(); cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame); } catch (e) { console.warn(e); }
     show(Math.max(0, s));
