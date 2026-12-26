@@ -343,11 +343,14 @@ const say = async () => {
   const my = token, a = A, d = document.createElement('div'); d.innerHTML = steps[at].b; d.querySelectorAll('.hint,q').forEach(x => x.remove()); d.querySelectorAll('.ir').forEach(x => { x.textContent = [...x.children].map(c => c.textContent).join(', ') + '. '; }); const t = steps[at].h + '. ' + [...d.children].map(x => x.textContent.trim()).join(' '); sayBtn();
   try { await a.say(t); if (A !== a || my !== token || !a.auto) return; if (at < steps.length - 1) show(at + 1); else if (a.after) { close(); a.after(); } else { a.auto = 0; sayBtn(); } } catch (e) { if (A !== a || my !== token) return; a.auto = 0; sayBtn(); if (e?.say !== '') D('inNote').textContent = e?.say || 'Voice stopped. The text is on screen.'; }
 };
+/* Some phone browsers squash a full-screen dialog: force the size if that happens. */
+const fill = () => { const d = D('in'), w = D('inWrap'); if (!d.open) return; d.style.height = w.style.height = ''; const h = innerHeight, bad = e => Math.abs(e.getBoundingClientRect().height - h) > h * .15; if (bad(d) || bad(w) || D('inStage').clientHeight < 120) d.style.height = w.style.height = h + 'px'; };
+addEventListener('resize', () => fill());
 const close = () => { cancelAnimationFrame(raf); raf = 0; token++; if (A) A.auto = 0; A?.stop?.(); penMode(false); if (root) { world.remove(root); kill(root); root = null; stage = null; } blank(); document.documentElement.classList.remove('in3d'); if (D('in').open) D('in').close(); };
 window.Inside = {
   has: o => !!DOES[o], kind: q => KIND.find(k => k[0].test(q))[2],
   async open(a) {
-    A = a; steps = build(); at = 0; D('inTabs').innerHTML = steps.map((s, i) => '<button data-s="' + i + '" aria-pressed="false">' + s.tab + '</button>').join(''); document.documentElement.classList.add('in3d'); blank(); if (!D('in').open) D('in').showModal(); D('inMsg').textContent = 'Loading 3D...'; const s = a.find ? steps.findIndex(s => s.f === a.find) : a.key ? steps.findIndex(s => s.id === 'micro' && (TOPIC[a.org] || []).find(t => t[0] === s.s)?.[1].includes(a.key)) : 0;
+    A = a; steps = build(); at = 0; D('inTabs').innerHTML = steps.map((s, i) => '<button data-s="' + i + '" aria-pressed="false">' + s.tab + '</button>').join(''); document.documentElement.classList.add('in3d'); blank(); if (!D('in').open) D('in').showModal(); fill(); D('inMsg').textContent = 'Loading 3D...'; const s = a.find ? steps.findIndex(s => s.f === a.find) : a.key ? steps.findIndex(s => s.id === 'micro' && (TOPIC[a.org] || []).find(t => t[0] === s.s)?.[1].includes(a.key)) : 0;
     D('inH').textContent = steps[Math.max(0, s)].h; D('inB').innerHTML = steps[Math.max(0, s)].b;
     try { await script(TH); boot(); size(); cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame); } catch (e) { console.warn(e); }
     show(Math.max(0, s));
