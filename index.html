@@ -52,6 +52,7 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
 <div id="vHome">
   <section id="hero" class="w">
     <div id="pitch"><h1>Understand your lab report</h1><p>See what was tested, what your numbers mean, and what is going on inside your body.</p>
+      <div id="duaB"></div>
       <div id="start"><h2>Get started</h2>
         <label class="b p" id="drop"><input type="file" id="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf,application/json,.json"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span>Upload your lab report</span></label>
         <p class="s" id="takes">A photo, PDF or file from your patient portal.</p>
@@ -60,7 +61,6 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
         <div id="pasteBox" hidden><label class="f">Report text<textarea id="paste" rows="6"></textarea></label><button class="b p" id="readT" style="margin-top:10px">Read this text</button></div>
         <p id="lock"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="priv"></span></p>
       </div>
-      <div id="duaB"></div>
     </div>
     <svg id="heroBody" viewBox="80 8 280 420" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
   </section>
@@ -68,7 +68,7 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
   #mineBox,#steps,#pv{padding-block:clamp(36px,5vw,60px)}#mineL{margin-top:12px}#mineL button{display:flex;gap:16px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);min-height:62px;padding:10px 0}#mineL span{flex:1}#mineL b{display:block}
   #steps ol{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 40px}#steps li b{display:block;font-size:19px;margin:12px 0 4px}#steps li svg{display:block;width:100%;height:120px;background:var(--panel);border-radius:16px}
   #xrS{padding-block:clamp(36px,5vw,60px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 52px;align-items:center}#xrS p{margin:10px 0 18px}#xrS img{width:100%;max-height:400px;object-fit:cover;border-radius:24px;background:#04070a}@media(max-width:760px){#xrS{grid-template-columns:minmax(0,1fr)}}
-  .dua{border-radius:24px;background:var(--bg);color:var(--ink);padding:22px 24px;margin-top:16px;max-width:500px}.dua h2{font-size:19px}#duaR .dua{background:var(--panel);text-align:start}#duaR .dua .b{display:none}.dua details{margin-top:12px}.dua summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:9px}.dua .ar{font:500 clamp(23px,4vw,28px)/2 "Geeza Pro","Noto Naskh Arabic","Traditional Arabic","Times New Roman",serif;max-width:none;text-align:start}.dua .ar+.ar{margin-top:6px}.dua .tl{margin-top:4px;font-weight:500}.dua .en{margin-top:12px;color:var(--soft)}.dua .s{margin-top:16px}.dua .b{margin-top:16px}
+  .dua{border-radius:24px;background:var(--bg);color:var(--ink);padding:22px 24px;margin-top:16px;max-width:500px}.dua h2{font-size:19px}#duaB .dua{margin-top:20px;padding:14px 20px 6px}#duaB h2{font-size:16px;color:var(--soft)}#duaB .ar{font-size:clamp(19px,2.6vw,22px);line-height:1.85}#duaB .ar+.ar{margin-top:0}#duaB details{margin-top:2px}#duaB details[open]{padding-bottom:14px}#duaB+#start{margin-top:14px}#duaR .dua{background:var(--panel);text-align:start}#duaR .dua .b{display:none}.dua details{margin-top:12px}.dua summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:9px}.dua .ar{font:500 clamp(23px,4vw,28px)/2 "Geeza Pro","Noto Naskh Arabic","Traditional Arabic","Times New Roman",serif;max-width:none;text-align:start}.dua .ar+.ar{margin-top:6px}.dua .tl{margin-top:4px;font-weight:500}.dua .en{margin-top:12px;color:var(--soft)}.dua .s{margin-top:16px}.dua .b{margin-top:16px}
   #pv{background:var(--panel)}#pv ul{margin:14px 0 0;padding-left:20px;max-width:66ch}#pv li{margin-bottom:8px}
   footer{padding-block:28px 40px;font-size:15px;color:var(--soft)}footer p+p{margin-top:8px}
   @media(max-width:760px){#steps ol{grid-template-columns:minmax(0,1fr)}}
@@ -235,12 +235,12 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
     <div id="inNav"><button class="b" id="inBack">Back</button><button class="b p" id="inNext">Next</button><button class="b x" id="inMore">Explain more</button></div></div>
 </div></dialog>
 
-<script src="data.js?v=1798344131"></script>
-<script src="care.js?v=1798344131"></script>
-<script src="story.js?v=1798344131"></script>
-<script src="plan.js?v=1798344131"></script>
-<script src="xray.js?v=1798344131"></script>
-<script src="inside.js?v=1798344131"></script>
+<script src="data.js?v=1798344447"></script>
+<script src="care.js?v=1798344447"></script>
+<script src="story.js?v=1798344447"></script>
+<script src="plan.js?v=1798344447"></script>
+<script src="xray.js?v=1798344447"></script>
+<script src="inside.js?v=1798344447"></script>
 <script>
 {
 const $ = i => document.getElementById(i), E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -532,7 +532,7 @@ const wipe = () => { try { ['reports', 'profiles', 'acc', 'keep'].forEach(k => l
 const soft = r => { if (!r.sample) persist(r).catch(() => { $('copied').textContent = 'Not saved. Check your connection.'; }); };
 
 /* Sunan Abi Dawud 5090; Hisn al-Muslim 82 */
-const DUA = '<div class="dua"><h2>A dua for health</h2><p class="ar" lang="ar" dir="rtl">اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ.</p><p class="ar" lang="ar" dir="rtl">اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ.</p><details><summary>How to say it and what it means</summary><p class="tl">Allahumma ‘afini fi badani, Allahumma ‘afini fi sam‘i, Allahumma ‘afini fi basari, la ilaha illa anta. Allahumma inni a‘udhu bika minal-kufri wal-faqri, wa a‘udhu bika min ‘adhabil-qabri, la ilaha illa anta.</p><p class="en">O Allah, grant me health in my body. O Allah, grant me health in my hearing. O Allah, grant me health in my sight. There is no god but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. There is no god but You.</p><p class="s">Said three times in the morning and three times in the evening. Sunan Abi Dawud 5090, Hisn al-Muslim 82.</p></details><button class="b" data-dua="0">Count: 0 of 3</button></div>';
+const DUA = '<div class="dua"><h2>A dua for health</h2><p class="ar" lang="ar" dir="rtl">اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ.</p><p class="ar" lang="ar" dir="rtl">اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ.</p><details><summary>How to say it and what it means</summary><p class="tl">Allahumma ‘afini fi badani, Allahumma ‘afini fi sam‘i, Allahumma ‘afini fi basari, la ilaha illa anta. Allahumma inni a‘udhu bika minal-kufri wal-faqri, wa a‘udhu bika min ‘adhabil-qabri, la ilaha illa anta.</p><p class="en">O Allah, grant me health in my body. O Allah, grant me health in my hearing. O Allah, grant me health in my sight. There is no god but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. There is no god but You.</p><p class="s">Said three times in the morning and three times in the evening. Sunan Abi Dawud 5090, Hisn al-Muslim 82.</p><button class="b" data-dua="0">Count: 0 of 3</button></details></div>';
 $('duaB').innerHTML = $('duaR').innerHTML = DUA; document.addEventListener('click', e => { const b = e.target.closest?.('[data-dua]'); if (!b) return; const n = (+b.dataset.dua + 1) % 4; b.dataset.dua = n; b.textContent = n === 3 ? '3 of 3. May Allah accept it.' : 'Count: ' + n + ' of 3'; });
 
 /* Reading a report */
@@ -848,6 +848,6 @@ Promise.all([use('db'), use('user')]).then(async ([d, u]) => {
 </script>
 <script>
 /* Loads the newest version if the phone kept an old copy. Only on the home page, never with a report open. */
-(() => { const V = '1798344131', chk = () => { if (location.hash && location.hash !== '#home') return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || location.hash === '#home')) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
+(() => { const V = '1798344447', chk = () => { if (location.hash && location.hash !== '#home') return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || location.hash === '#home')) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
 </script>
 </body></html>
