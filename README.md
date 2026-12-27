@@ -29,3 +29,7 @@ No clinician has reviewed the medical content. Keep the notice at the top of the
 https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html
 
 Three.js (MIT), PDF.js (Apache 2.0), ONNX Runtime Web (MIT), PaddleOCR PP-OCRv6 and PP-OCRv4 text models (Apache 2.0), Tesseract.js and its English data as a fallback for older phones (Apache 2.0), Hanken Grotesk (SIL OFL 1.1). Copies are in `vendor`.
+
+## X-ray
+
+The X-ray page shows a person's own picture with zoom, brightness and contrast, explains the parts of a healthy X-ray on a calculated see-through model, and puts the written report into plain words. It does not analyse the picture. Ribs, spine, shoulders and hand are simplified shapes. Pictures stay on the device.
