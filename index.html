@@ -80,7 +80,7 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
     <li><svg viewBox="0 0 300 120" aria-hidden="true"><image href="art/heart.webp" x="58" y="12" width="70" height="96"/><image href="art/kidneys.webp" x="172" y="14" width="74" height="96"/></svg><b>Understand</b>See each result explained, with your organs in 3D.</li></ol></section>
   <section id="xrS" class="w"><div><h2>See through an X-ray</h2><p>Zoom into your own X-ray, light up each part on a see-through model, and get the written report in plain words.</p><button class="b p" id="xrayC">Open X-ray</button></div><img src="art/xray.webp" alt="Model X-ray of a chest" loading="lazy"></section>
   <section id="pv" class="w"><h2>Your privacy</h2><ul id="pvL"></ul></section>
-  <footer class="w"><p><b>For learning, not a diagnosis.</b> Use it to prepare for a talk with your doctor. No clinician has reviewed this content yet. In an emergency, call your local emergency number (911 in the US).</p><p>For adults who are not pregnant.</p></footer>
+  <footer class="w"><p><b>For learning, not a diagnosis.</b> Use it to prepare for a talk with your doctor. No clinician has reviewed this content yet. In an emergency, call your local emergency number (911 in the US).</p></footer>
 </div>
 
 <style>
@@ -237,12 +237,12 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
     <div id="inNav"><button class="b" id="inBack">Back</button><button class="b p" id="inNext">Next</button><button class="b x" id="inMore">Explain more</button></div></div>
 </div></dialog>
 
-<script src="data.js?v=1798440815"></script>
-<script src="care.js?v=1798440815"></script>
-<script src="story.js?v=1798440815"></script>
-<script src="plan.js?v=1798440815"></script>
-<script src="xray.js?v=1798440815"></script>
-<script src="inside.js?v=1798440815"></script>
+<script src="data.js?v=1798441075"></script>
+<script src="care.js?v=1798441075"></script>
+<script src="story.js?v=1798441075"></script>
+<script src="plan.js?v=1798441075"></script>
+<script src="xray.js?v=1798441075"></script>
+<script src="inside.js?v=1798441075"></script>
 <script>
 {
 const $ = i => document.getElementById(i), E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -854,6 +854,6 @@ Promise.all([use('db'), use('user')]).then(async ([d, u]) => {
 </script>
 <script>
 /* Loads the newest version if the phone kept an old copy. Only on the home page, never with a report open. */
-(() => { const V = '1798440815', chk = () => { if (location.hash && location.hash !== '#home') return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || location.hash === '#home')) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
+(() => { const V = '1798441075', chk = () => { if (location.hash && location.hash !== '#home') return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || location.hash === '#home')) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
 </script>
 </body></html>
