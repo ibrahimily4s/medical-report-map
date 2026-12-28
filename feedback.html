@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feedback | Medical report map</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src data:; connect-src https://hooks.zapier.com; form-action 'none'; base-uri 'none'">
+<meta name="description" content="Tell us what you think of Report map. Every question is optional.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='8' fill='%230a4249'/%3E%3Cpath d='M5 15h4l2.5-6 4.5 11 2.5-5H23' fill='none' stroke='%23ffb59b' stroke-width='2.4'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Hanken Grotesk";src:url(vendor/font.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1719);--ink:light-dark(#0d2529,#e8f2f1);--soft:light-dark(#4b6266,#a3b9ba);--line:light-dark(#8fa5a6,#4d686c);--hair:light-dark(#dbe4e3,#2a4044);--panel:light-dark(#f0f7f5,#12262a);--act:light-dark(#0a4249,#9fd8d2);--acti:light-dark(#fff,#06282d);--bad:light-dark(#b53512,#ff9a76)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.5 "Hanken Grotesk",system-ui,sans-serif}
+header,main{max-width:640px;margin:0 auto;padding-inline:18px}
+header{display:flex;align-items:center;min-height:64px}header a{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700;font-size:18px;color:inherit;text-decoration:none}header svg{width:28px;height:28px}
+main{padding-bottom:56px}h1{font-size:32px;line-height:1.12;letter-spacing:-.02em;margin:14px 0 12px;text-wrap:balance}h2{font-size:23px;line-height:1.2;margin:0}
+p{margin:0 0 10px}.s{color:var(--soft);font-size:15px}
+#bar{height:6px;border-radius:3px;background:var(--hair);margin:22px 0 26px;overflow:hidden}#bar i{display:block;height:100%;background:var(--act);width:33%;transition:width .25s}
+fieldset{border:0;margin:0 0 32px;padding:0}legend,.q{display:block;font-weight:650;font-size:18px;line-height:1.35;padding:0;margin:0 0 10px}
+.h{color:var(--soft);font-size:15px;margin:-6px 0 10px}
+.o{display:flex;gap:12px;align-items:center;min-height:48px;padding:9px 14px;border:1.5px solid var(--hair);border-radius:12px;margin-bottom:8px;cursor:pointer}
+.o:has(:checked){border-color:var(--act);background:var(--panel)}.o input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--act)}.o:has(:disabled){opacity:.5;cursor:default}
+.n{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.n.t{grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+@media(max-width:560px){.n.t{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}}
+.n label{position:relative;display:grid;place-items:center;min-height:48px;border:1.5px solid var(--hair);border-radius:12px;font-weight:600;cursor:pointer}.n label:has(:checked){background:var(--act);color:var(--acti);border-color:var(--act)}.n input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.e{display:flex;justify-content:space-between;gap:12px;color:var(--soft);font-size:14.5px;margin-top:6px}
+textarea,input[type=text]{display:block;width:100%;font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;min-height:48px}textarea{min-height:92px;resize:vertical}
+.ot{margin:-2px 0 8px}
+.r{display:flex;gap:10px;flex-wrap:wrap}.b{min-height:50px;padding:10px 24px;border-radius:26px;border:1.5px solid var(--act);background:none;color:var(--act);font:inherit;font-weight:650;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}.b.p{background:var(--act);color:var(--acti)}.b:disabled{opacity:.5}
+:focus-visible,.n label:has(:focus-visible){outline:3px solid #ff9a76;outline-offset:2px}h2:focus,h1:focus{outline:0}
+#err{color:var(--bad);font-weight:600;margin-top:14px}#site{position:absolute;left:-9999px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><a href="./"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0a4249"/><path d="M5 15h4l2.500-6 4.500 11 2.500-5H23" fill="none" stroke="#ffb59b" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>Report map</a></header>
+<main>
+<form id="f" novalidate>
+  <div id="intro"><h1>Tell us what you think</h1>
+  <p>Thanks for testing Report map. This takes about 3 minutes.</p>
+  <p><b>Every question is optional.</b> If you do not want to answer something, just skip it.</p>
+  <p class="s">Please do not write medical results or patient names here. Your answers are emailed to Ibrahim, who made the app, through Zapier and Gmail. Nothing from your report is sent. This form is not for medical advice.</p></div>
+  <div id="bar" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="3"><i></i></div>
+  <div id="pages"></div>
+  <input id="site" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div class="r"><button type="button" class="b" id="back" hidden>Back</button><button class="b p" id="next">Next</button></div>
+  <p id="err" role="alert"></p>
+</form>
+<div id="done" hidden><h1 tabindex="-1">Thank you!</h1><p>Your answers were sent. They help make the app better.</p><p style="margin-top:20px"><a class="b p" href="./">Back to the app</a></p></div>
+</main>
+<script>
+const HOOK = 'https://hooks.zapier.com/hooks/catch/29891668/BxKIAnsBdRilk7eu/';
+const P = {
+  a: ['About you and your report', [
+    ['one', 'Who are you?', ['Patient, or helping a family member', 'Doctor', 'Nurse, pharmacist, lab or other health worker', 'Just testing the app']],
+    ['one', 'What did you use?', ['iPhone', 'Android phone', 'Tablet', 'Computer']],
+    ['one', 'What did you open in the app?', ['Photo of a paper report', 'Screenshot from a patient app or website', 'PDF', 'X-ray', 'I typed or pasted results', 'Only the sample report'], 1],
+    ['one', 'Did it read the report correctly?', ['Yes, everything', 'Mostly, a few mistakes', 'Many mistakes', 'It could not read it at all', 'I did not check', 'I only used the sample']],
+    ['txt', 'If it got something wrong, what kind of report was it?', 'For example: a Quest blood test, or a screenshot from MyChart. Please leave out your results.']]],
+  p: ['How it felt to use', [
+    ['num', 'Before the app, how well did you understand your report?', 'Not at all', 'Completely'],
+    ['num', 'After the app, how well did you understand it?', 'Not at all', 'Completely'],
+    ['num', 'How useful was the "What to do" advice?', 'Not useful', 'Very useful'],
+    ['one', 'Did anything worry you more than it should have?', ['No', 'A little', 'Yes']],
+    ['txt', 'Was anything confusing or hard to find?']]],
+  d: ['For health professionals', [
+    ['line', 'What is your role or specialty?'],
+    ['num', 'How medically accurate is it?', 'Not accurate', 'Very accurate'],
+    ['txt', 'Is anything wrong, unsafe or misleading?', 'This matters most. Please name the test or the screen if you can.'],
+    ['num', 'How suitable is the "What to do" advice for patients?', 'Not suitable', 'Very suitable'],
+    ['one', 'Would you let a patient use this?', ['Yes, as it is', 'Yes, after some fixes', 'No']],
+    ['txt', 'What would it need before you would recommend it?'],
+    ['one', 'Could you help review the medical text?', ['Yes, and you may ask to show my name', 'Yes, but keep me anonymous', 'No']]]],
+  z: ['Last few questions', [
+    ['num', 'Overall, how good is the app?', 'Poor', 'Excellent'],
+    ['num', 'How easy was it to use?', 'Hard', 'Very easy'],
+    ['many', 'What did you like most?', ['The body map', 'Looking inside organs in 3D', 'The simple explanations', 'The "What to do" advice', 'The X-ray feature', 'The dua', 'That my report stays private', 'The clean design'], 1],
+    ['many', 'What should be added next?', ['More languages', 'Compare an old and a new report', 'One-page PDF for my doctor', 'Very simple mode for parents and elders', 'Food plans (desi, Arab, halal)', 'Install on my phone and use offline', 'More report types (ECG, MRI, CT)', 'Ranges for children and pregnancy'], 1],
+    ['line', 'If you want more languages, which ones?'],
+    ['txt', 'If you could change one thing, what would it be?'],
+    ['num', 'How likely are you to share this with family or friends?', 'Never', 'Definitely', 10],
+    ['line', 'Your name and phone or email, if we can follow up', 'Only if you want us to contact you.']]]
+};
+const $ = i => document.getElementById(i), esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+for (const k in P) $('pages').insertAdjacentHTML('beforeend', '<section id="s-' + k + '" hidden><h2 tabindex="-1" style="margin-bottom:22px">' + P[k][0] + '</h2>' + P[k][1].map((q, i) => {
+  const id = k + i, [t, title, a, b, max] = q;
+  if (t === 'txt' || t === 'line') return '<fieldset style="margin-bottom:32px"><label class="q" for="' + id + '">' + esc(title) + '</label>' + (a ? '<p class="h" id="h' + id + '">' + a + '</p>' : '') + (t === 'txt' ? '<textarea maxlength="1000" ' : '<input type="text" maxlength="200" autocomplete="off" ') + 'id="' + id + '"' + (a ? ' aria-describedby="h' + id + '"' : '') + '>' + (t === 'txt' ? '</textarea>' : '') + '</fieldset>';
+  if (t === 'num') { const r = max ? [...Array(11).keys()] : [1, 2, 3, 4, 5]; return '<fieldset><legend>' + esc(title) + '</legend><div class="n' + (max ? ' t' : '') + '">' + r.map(n => '<label><input type="radio" name="' + id + '" value="' + n + '">' + n + '</label>').join('') + '</div><div class="e"><span>' + r[0] + ' = ' + a + '</span><span>' + r[r.length - 1] + ' = ' + b + '</span></div></fieldset>'; }
+  const y = t === 'one' ? 'radio' : 'checkbox';
+  return '<fieldset data-t="' + t + '"><legend>' + esc(title) + '</legend>' + (y === 'checkbox' ? '<p class="h">Pick up to 3.</p>' : '') + a.concat(b ? ['Other'] : []).map(o => '<label class="o"><input type="' + y + '" name="' + id + '" value="' + esc(o) + '">' + esc(o) + '</label>').join('') + (b ? '<input type="text" class="ot" id="o' + id + '" maxlength="200" aria-label="Other: please say what" placeholder="Please say what" hidden>' : '') + '</fieldset>';
+}).join('') + '</section>');
+const F = $('f'), on = n => [...F.querySelectorAll('[name="' + n + '"]:checked')], health = () => { const w = on('a0')[0]; return !!w && /^(Doctor|Nurse)/.test(w.value); };
+const path = () => ['a', health() ? 'd' : 'p', 'z'];
+let at = 0;
+const show = focus => { const S = path(); for (const k in P) $('s-' + k).hidden = k !== S[at]; $('intro').hidden = at > 0; $('back').hidden = !at; $('next').textContent = at === 2 ? 'Send' : 'Next'; $('bar').firstElementChild.style.width = (at + 1) * 100 / 3 + '%'; $('bar').setAttribute('aria-valuenow', at + 1); $('err').textContent = ''; if (focus) { scrollTo(0, 0); $('s-' + S[at]).querySelector('h2').focus({ preventScroll: true }); } };
+/* Tapping a chosen answer again clears it, so any question can be skipped after all */
+let was = null; F.addEventListener('pointerdown', e => { const l = e.target.closest('label'), i = l && l.querySelector('input[type=radio]'); was = i && i.checked ? i : null; });
+F.addEventListener('click', e => { if (e.target === was && was) { was.checked = false; was = null; e.target.dispatchEvent(new Event('change', { bubbles: true })); } });
+F.addEventListener('change', e => { const n = e.target.name; if (!n) return; const fs = e.target.closest('fieldset'), ot = $('o' + n); if (ot) ot.hidden = !on(n).some(i => i.value === 'Other'); if (fs && fs.dataset.t === 'many') { const full = on(n).length >= 3; fs.querySelectorAll('input[type=checkbox]').forEach(i => { i.disabled = full && !i.checked; }); } });
+const val = (k, i) => { const id = k + i, el = $(id); if (el) return el.value.trim(); const o = $('o' + id); return on(id).map(x => x.value === 'Other' && o && o.value.trim() ? 'Other: ' + o.value.trim() : x.value).join('; '); };
+const collect = () => path().map(k => { const L = P[k][1].map((q, i) => { const v = val(k, i); return v ? q[1] + '\n' + v + (q[0] === 'num' ? ' out of ' + (q[4] || 5) : '') : ''; }).filter(Boolean); return L.length ? P[k][0].toUpperCase() + '\n\n' + L.join('\n\n') : ''; }).filter(Boolean).join('\n\n\n');
+$('back').onclick = () => { at--; show(1); };
+F.onsubmit = async e => {
+  e.preventDefault(); if (at < 2) { at++; show(1); return; }
+  const answers = collect(); if (!answers) { $('err').textContent = 'Nothing is filled in yet. Answer at least one question to send.'; return; }
+  const b = $('next'); b.disabled = $('back').disabled = true; b.textContent = 'Sending'; $('err').textContent = '';
+  try {
+    if (!$('site').value) { const r = await fetch(HOOK, { method: 'POST', body: new URLSearchParams({ form: 'report-map-feedback', who: val('a', 0), overall: val('z', 0), answers }), credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) throw 0; }
+    F.hidden = true; $('done').hidden = false; scrollTo(0, 0); $('done').querySelector('h1').focus();
+  } catch { $('err').textContent = 'That did not send. Check your internet and press Send again. Your answers are still here.'; }
+  b.disabled = $('back').disabled = false; b.textContent = 'Send';
+};
+show();
+</script>
+</body></html>

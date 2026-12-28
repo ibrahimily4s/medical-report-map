@@ -34,9 +34,9 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
 <style>
 #bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;min-height:64px}
 #logo{border:0;background:none;padding:8px 0;font-weight:700;font-size:18px;letter-spacing:-.01em;display:flex;gap:10px;align-items:center;margin-inline-end:auto}#logo svg{width:28px;height:28px}
-#bar .b{min-height:44px;padding:8px 18px}
+#bar .b{min-height:44px;padding:8px 18px}body:has(#vHome[hidden]) #fbH{display:none}#fbR{margin:26px 0 44px}
 </style>
-<header id="bar" class="w"><button id="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0a4249"/><path d="M5 15h4l2.500-6 4.500 11 2.500-5H23" fill="none" stroke="#ffb59b" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>Report map</button><button class="b" id="add">New report</button></header>
+<header id="bar" class="w"><button id="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0a4249"/><path d="M5 15h4l2.500-6 4.500 11 2.500-5H23" fill="none" stroke="#ffb59b" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>Report map</button><a class="b" id="fbH" href="feedback.html" target="_blank" rel="noopener" style="text-decoration:none" hidden>Give feedback</a><button class="b" id="add">New report</button></header>
 
 <main>
 <style>
@@ -204,6 +204,7 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
     <details id="how"><summary><span><b>How it works and sources</b><span>Rules, ranges and references</span></span></summary><div class="in"><p>High and low are worked out by fixed rules in this page, never by AI. The range printed by your lab always comes first. If the report has none, an adult range from the ABIM list is used and marked. When a unit is not recognised, no range is guessed.</p><p id="readRule">Claude reads photos, PDFs and pasted text into rows. Pasted lines are matched word for word against the report, photos are read twice and compared, and anything unsure is marked with ! until you confirm it.</p><p>The 3D organs come from the HuBMAP reference library, built from the Visible Human scans (one adult body), and simplified for phones. Thyroid, stomach, gallbladder and brain are simplified shapes. They show anatomy, not your own scan.</p><p>Change limits say whether two results differ by more than normal day to day and lab variation (95%). They come from studies of healthy adults, so treat them as a guide.</p><p>The body map shows what a test relates to. It does not mean that organ is diseased.</p><p id="acc"></p><ul id="src"></ul></div></details>
     <p class="s" style="margin-top:26px">For learning, not a diagnosis. No clinician has reviewed this content yet.</p>
   </div>
+  <a class="b" id="fbR" href="feedback.html" target="_blank" rel="noopener" style="text-decoration:none" hidden>Give feedback on this app</a>
 </div>
 </main>
 
@@ -235,12 +236,12 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
     <div id="inNav"><button class="b" id="inBack">Back</button><button class="b p" id="inNext">Next</button><button class="b x" id="inMore">Explain more</button></div></div>
 </div></dialog>
 
-<script src="data.js?v=1798419944"></script>
-<script src="care.js?v=1798419944"></script>
-<script src="story.js?v=1798419944"></script>
-<script src="plan.js?v=1798419944"></script>
-<script src="xray.js?v=1798419944"></script>
-<script src="inside.js?v=1798419944"></script>
+<script src="data.js?v=1798439626"></script>
+<script src="care.js?v=1798439626"></script>
+<script src="story.js?v=1798439626"></script>
+<script src="plan.js?v=1798439626"></script>
+<script src="xray.js?v=1798439626"></script>
+<script src="inside.js?v=1798439626"></script>
 <script>
 {
 const $ = i => document.getElementById(i), E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -837,7 +838,7 @@ use('sample').then(async s => { sample = s; imgOK = !!(await s?.limits().catch((
 $('priv').innerHTML = site ? '<b>Private.</b> Your report is read on your own device. It is not uploaded or stored anywhere.' : '<b>Private.</b> Claude reads your report to explain it. This app does not store it unless you ask it to.';
 $('pvL').innerHTML = (site ? ['Photos, PDFs and text are read by your own browser. Your report never leaves your device.', 'Nothing is stored. When you close or reload the page, your report is gone.', 'If you want to keep reports, you can turn that on. They then stay in this browser only, and you can erase them at any time.', 'There are no accounts, ads or trackers. The page is hosted on GitHub, which can see that a page was visited, like any web host, but not your report.'] : ['Your photo, PDF or text is sent to Claude on your own account so it can be read. Your Claude privacy settings apply.', 'This app does not store your report. When you close or reload it, the report is gone.', 'If you want to keep reports, you can turn that on. You can erase them at any time.', 'Names, addresses and ID numbers are not needed. Cover them first if you prefer.']).map(t => '<li>' + t + '</li>').join('');
 $('keepT').textContent = site ? 'Keep my reports in this browser' : 'Keep my reports in my private area'; $('where').textContent = 'Nothing is kept. Reports disappear when you close or reload this page.';
-if (site) { $('sAsk').hidden = true; $('readRule').textContent = 'Photos, PDFs and pasted text are read on your device and matched to a list of known tests. Photos are read on your device by two separate text readers that check each other. Numbers they disagree on are read again, and marked with ! if still unclear. A marked number is not called high or low until you confirm it. In imaging reports, anything not clearly described as normal is marked to discuss.'; }
+if (site) { $('fbH').hidden = $('fbR').hidden = false; $('sAsk').hidden = true; $('readRule').textContent = 'Photos, PDFs and pasted text are read on your device and matched to a list of known tests. Photos are read on your device by two separate text readers that check each other. Numbers they disagree on are read again, and marked with ! if still unclear. A marked number is not called high or low until you confirm it. In imaging reports, anything not clearly described as normal is marked to discuss.'; }
 const saver = { save: async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } };
 use('downloads').then(d => { if (site) d = saver; dls = d; $('dl').hidden = $('shareF').hidden = !d; if (d) render(); });
 use('tts').then(t => { tts = t; });
@@ -852,6 +853,6 @@ Promise.all([use('db'), use('user')]).then(async ([d, u]) => {
 </script>
 <script>
 /* Loads the newest version if the phone kept an old copy. Only on the home page, never with a report open. */
-(() => { const V = '1798419944', chk = () => { if (location.hash && location.hash !== '#home') return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || location.hash === '#home')) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
+(() => { const V = '1798439626', chk = () => { if (location.hash && location.hash !== '#home') return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || location.hash === '#home')) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
 </script>
 </body></html>
