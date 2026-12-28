@@ -36,7 +36,7 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
 #logo{border:0;background:none;padding:8px 0;font-weight:700;font-size:18px;letter-spacing:-.01em;display:flex;gap:10px;align-items:center;margin-inline-end:auto}#logo svg{width:28px;height:28px}
 #bar .b{min-height:44px;padding:8px 18px}body:has(#vHome[hidden]) #fbH{display:none}#fbR{margin:26px 0 44px}
 </style>
-<header id="bar" class="w"><button id="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0a4249"/><path d="M5 15h4l2.500-6 4.500 11 2.500-5H23" fill="none" stroke="#ffb59b" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>Report map</button><a class="b" id="fbH" href="feedback.html" target="_blank" rel="noopener" style="text-decoration:none" hidden>Give feedback</a><button class="b" id="add">New report</button></header>
+<header id="bar" class="w"><button id="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0a4249"/><path d="M5 15h4l2.500-6 4.500 11 2.500-5H23" fill="none" stroke="#ffb59b" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>Report map</button><a class="b" id="fbH" href="https://docs.google.com/forms/d/e/1FAIpQLSd0LKLEepMr6I7sDGV4CivVCM0osaQ_08BeS_uNBzZZtXVSiA/viewform" target="_blank" rel="noopener noreferrer" style="text-decoration:none" hidden>Give feedback</a><button class="b" id="add">New report</button></header>
 
 <main>
 <style>
@@ -204,7 +204,7 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
     <details id="how"><summary><span><b>How it works and sources</b><span>Rules, ranges and references</span></span></summary><div class="in"><p>High and low are worked out by fixed rules in this page, never by AI. The range printed by your lab always comes first. If the report has none, an adult range from the ABIM list is used and marked. When a unit is not recognised, no range is guessed.</p><p id="readRule">Claude reads photos, PDFs and pasted text into rows. Pasted lines are matched word for word against the report, photos are read twice and compared, and anything unsure is marked with ! until you confirm it.</p><p>The 3D organs come from the HuBMAP reference library, built from the Visible Human scans (one adult body), and simplified for phones. Thyroid, stomach, gallbladder and brain are simplified shapes. They show anatomy, not your own scan.</p><p>Change limits say whether two results differ by more than normal day to day and lab variation (95%). They come from studies of healthy adults, so treat them as a guide.</p><p>The body map shows what a test relates to. It does not mean that organ is diseased.</p><p id="acc"></p><ul id="src"></ul></div></details>
     <p class="s" style="margin-top:26px">For learning, not a diagnosis. No clinician has reviewed this content yet.</p>
   </div>
-  <a class="b" id="fbR" href="feedback.html" target="_blank" rel="noopener" style="text-decoration:none" hidden>Give feedback on this app</a>
+  <a class="b" id="fbR" href="https://docs.google.com/forms/d/e/1FAIpQLSd0LKLEepMr6I7sDGV4CivVCM0osaQ_08BeS_uNBzZZtXVSiA/viewform" target="_blank" rel="noopener noreferrer" style="text-decoration:none" hidden>Give feedback on this app</a>
 </div>
 </main>
 
@@ -236,12 +236,12 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
     <div id="inNav"><button class="b" id="inBack">Back</button><button class="b p" id="inNext">Next</button><button class="b x" id="inMore">Explain more</button></div></div>
 </div></dialog>
 
-<script src="data.js?v=1798439626"></script>
-<script src="care.js?v=1798439626"></script>
-<script src="story.js?v=1798439626"></script>
-<script src="plan.js?v=1798439626"></script>
-<script src="xray.js?v=1798439626"></script>
-<script src="inside.js?v=1798439626"></script>
+<script src="data.js?v=1798440353"></script>
+<script src="care.js?v=1798440353"></script>
+<script src="story.js?v=1798440353"></script>
+<script src="plan.js?v=1798440353"></script>
+<script src="xray.js?v=1798440353"></script>
+<script src="inside.js?v=1798440353"></script>
 <script>
 {
 const $ = i => document.getElementById(i), E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -853,6 +853,6 @@ Promise.all([use('db'), use('user')]).then(async ([d, u]) => {
 </script>
 <script>
 /* Loads the newest version if the phone kept an old copy. Only on the home page, never with a report open. */
-(() => { const V = '1798439626', chk = () => { if (location.hash && location.hash !== '#home') return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || location.hash === '#home')) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
+(() => { const V = '1798440353', chk = () => { if (location.hash && location.hash !== '#home') return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || location.hash === '#home')) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
 </script>
 </body></html>
