@@ -34,7 +34,7 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
 <style>
 #bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;min-height:64px}
 #logo{border:0;background:none;padding:8px 0;font-weight:700;font-size:18px;letter-spacing:-.01em;display:flex;gap:10px;align-items:center;margin-inline-end:auto}#logo svg{width:28px;height:28px}
-.by{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font-size:16px;max-width:none}.by a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}#pitch>.by{color:#fff;font-size:16px;margin:0 0 12px;max-width:none}#pitch>.by a{color:#bfe9e3}#vReport>.by{padding-top:10px;margin-bottom:-14px}@media(max-width:360px){#logo,#fbH{white-space:nowrap}#bar #fbH{padding-inline:12px;font-size:15px}}#bar .b{min-height:44px;padding:8px 18px}body:has(#vHome[hidden]) #fbH{display:none}#fbR{margin:26px 0 44px}
+#preg{margin:0 0 16px}.by{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font-size:16px;max-width:none}.by a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}#pitch>.by{color:#fff;font-size:16px;margin:0 0 12px;max-width:none}#pitch>.by a{color:#bfe9e3}#vReport>.by{padding-top:10px;margin-bottom:-14px}@media(max-width:360px){#logo,#fbH{white-space:nowrap}#bar #fbH{padding-inline:12px;font-size:15px}}#bar .b{min-height:44px;padding:8px 18px}body:has(#vHome[hidden]) #fbH{display:none}#fbR{margin:26px 0 44px}
 </style>
 <header id="bar" class="w"><button id="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0a4249"/><path d="M5 15h4l2.500-6 4.500 11 2.500-5H23" fill="none" stroke="#ffb59b" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>Report map</button><a class="b" id="fbH" href="https://docs.google.com/forms/d/e/1FAIpQLSd0LKLEepMr6I7sDGV4CivVCM0osaQ_08BeS_uNBzZZtXVSiA/viewform" target="_blank" rel="noopener noreferrer" style="text-decoration:none" hidden>Give feedback</a><button class="b" id="add">New report</button></header>
 
@@ -140,7 +140,7 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
     <div id="tabs" role="tablist"><button role="tab" data-t="over">Overview</button><button role="tab" data-t="vals">Values</button><button role="tab" data-t="next">Next steps</button><button role="tab" data-t="more">Tools</button></div></div>
 
   <div class="tab" id="tOver">
-    <section id="about"><div><h2>What this report is about</h2><p id="what"></p><div id="split" aria-hidden="true"></div><div id="nums"></div><p id="head" style="font-weight:600"></p><p id="sub" hidden></p><div class="row" style="margin-top:20px"><button class="b p" id="allV">See all values</button><button class="b" id="walk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg>Listen</button></div></div>
+    <section id="about"><div><h2>What this report is about</h2><p id="what"></p><div id="split" aria-hidden="true"></div><div id="nums"></div><p class="s" id="preg" hidden><b>Pregnant?</b> Normal ranges can be different, so check these with your doctor.</p><p id="head" style="font-weight:600"></p><p id="sub" hidden></p><div class="row" style="margin-top:20px"><button class="b p" id="allV">See all values</button><button class="b" id="walk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg>Listen</button></div></div>
       <div id="fig"><svg id="body" viewBox="0 0 440 548" role="group" aria-label="Body map. Organs with results are labelled."></svg><p id="tapT"></p><ul id="going"></ul></div></section>
     <section id="sStory"><h2>What is going on</h2><p class="s" id="stI" style="margin-top:6px"></p><div id="stT" role="group" aria-label="Topics"></div>
       <div id="stC"><div id="stV"><div id="stP"><img alt=""><canvas aria-hidden="true"></canvas><span>Usual</span><span></span></div><div id="stL"></div></div>
@@ -237,12 +237,12 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
     <div id="inNav"><button class="b" id="inBack">Back</button><button class="b p" id="inNext">Next</button><button class="b x" id="inMore">Explain more</button></div></div>
 </div></dialog>
 
-<script src="data.js?v=1798441075"></script>
-<script src="care.js?v=1798441075"></script>
-<script src="story.js?v=1798441075"></script>
-<script src="plan.js?v=1798441075"></script>
-<script src="xray.js?v=1798441075"></script>
-<script src="inside.js?v=1798441075"></script>
+<script src="data.js?v=1798441222"></script>
+<script src="care.js?v=1798441222"></script>
+<script src="story.js?v=1798441222"></script>
+<script src="plan.js?v=1798441222"></script>
+<script src="xray.js?v=1798441222"></script>
+<script src="inside.js?v=1798441222"></script>
 <script>
 {
 const $ = i => document.getElementById(i), E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -503,7 +503,9 @@ const render = () => {
   const pool = rep.sample ? RX.SAMPLES : S.mine; $('pickL').hidden = pool.length < 2; $('pick').innerHTML = [...pool].sort((x, y) => (y.date || '') < (x.date || '') ? -1 : 1).map(r => '<option value="' + E(r.id) + '"' + (r.id === S.cur ? ' selected' : '') + '>' + E(r.title) + ', ' + day(r.date) + (r.sample ? '' : ', ' + E(r.person)) + '</option>').join('');
   $('rt0').textContent = rep.title; const gs = Object.keys(RX.G).filter(g => R.some(o => o.g === g)), names = gs.filter(g => g !== 'other').map(g => RX.G[g][0].toLowerCase().replace(' b ', ' B ')), join = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '', ur = rep.rows.some(r => /urine/i.test(r.s)), nin = R.filter(o => o.st === 'in').length, nask = R.filter(o => o.st === 'ask').length, oth = R.length - nin - O.length - nask;
   $('what').textContent = R.length ? 'This is a ' + (ur ? (rep.rows.every(r => /urine/i.test(r.s)) ? 'urine' : 'blood and urine') : 'blood') + ' test with ' + R.length + ' result' + (R.length > 1 ? 's' : '') + '.' + (names.length ? ' It looks at ' + join(names) + '.' : '') : 'This is a written report. It describes ' + join([...new Set(F.map(f => (ORG[f.o]?.[0] || 'other areas').toLowerCase()))]) + '.';
-  const parts = R.length ? [[nin, 'in range', 'in'], [O.length, 'outside range', 'out'], [nask, 'to check', 'ask'], [oth, 'without a range', 'line']] : [[F.length - fo.length, 'described as normal', 'in'], [fo.length, 'to discuss', 'out']]; $('split').innerHTML = parts.filter(p => p[0]).map(p => '<i style="flex:' + p[0] + ';background:var(--' + p[2] + ')"></i>').join(''); $('nums').innerHTML = parts.filter(p => p[0]).map(p => '<span><b' + (p[2] === 'out' ? ' style="color:var(--out)"' : p[2] === 'in' ? ' style="color:var(--in)"' : p[2] === 'ask' ? ' style="color:light-dark(#7a5200,#ffc53d)"' : '') + '>' + p[0] + '</b>' + p[1] + '</span>').join('');
+  const parts = R.length ? [[nin, 'in range', 'in'], [O.length, 'outside range', 'out'], [nask, 'to check', 'ask'], [oth, 'without a range', 'line']] : [[F.length - fo.length, 'described as normal', 'in'], [fo.length, 'to discuss', 'out']]; /* Only when the report is for a woman or girl aged 12 to 55, or a woman with no age given */
+  { const a = rep.age === '' || rep.age == null ? null : +rep.age; $('preg').hidden = !R.length || rep.sex !== 'F' || (a != null && (a < 12 || a > 55)); }
+  $('split').innerHTML = parts.filter(p => p[0]).map(p => '<i style="flex:' + p[0] + ';background:var(--' + p[2] + ')"></i>').join(''); $('nums').innerHTML = parts.filter(p => p[0]).map(p => '<span><b' + (p[2] === 'out' ? ' style="color:var(--out)"' : p[2] === 'in' ? ' style="color:var(--in)"' : p[2] === 'ask' ? ' style="color:light-dark(#7a5200,#ffc53d)"' : '') + '>' + p[0] + '</b>' + p[1] + '</span>').join('');
   $('allV').hidden = !R.length; $('sCards').hidden = !gs.length; $('cards').innerHTML = gs.map(g => { const a = R.filter(o => o.g === g), n = a.filter(RX.out).length, f = a.find(RX.out) || a[0], k = f.k; return '<button data-card="' + f.org + '" data-key="' + k + '">' + (['blood', 'iron', 'salts', 'clot', 'inflam', 'bone', 'other', 'vit'].includes(g) ? pic(g) : art(f.org)) + '<span><h3>' + RX.G[g][0] + '</h3><p>' + ABOUT[g] + '</p><span class="st" style="color:var(--' + (n ? 'out' : a.some(o => o.st === 'in') ? 'in' : 'soft') + ')">' + (n ? n + ' of ' + a.length + ' outside range' : a.some(o => o.st === 'ask') ? a.filter(o => o.st === 'ask').length + ' to check' : a.every(o => o.st === 'in') ? (a.length > 1 ? 'All ' + a.length + ' in range' : 'In range') : a.length + ' result' + (a.length > 1 ? 's' : '')) + '</span></span></button>'; }).join('');
   $('meta').textContent = [rep.sample ? 'Sample patient, invented' : rep.person, rep.age && 'age ' + rep.age, { F: 'female', M: 'male' }[rep.sex], day(rep.date)].filter(Boolean).join(', ');
   $('head').textContent = cr.length ? (cr.length > 1 ? cr.length + ' results need' : cr[0].name + ' needs') + ' a call today' : ''; $('head').hidden = !cr.length;
@@ -854,6 +856,6 @@ Promise.all([use('db'), use('user')]).then(async ([d, u]) => {
 </script>
 <script>
 /* Loads the newest version if the phone kept an old copy. Only on the home page, never with a report open. */
-(() => { const V = '1798441075', chk = () => { if (location.hash && location.hash !== '#home') return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || location.hash === '#home')) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
+(() => { const V = '1798441222', chk = () => { if (location.hash && location.hash !== '#home') return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || location.hash === '#home')) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
 </script>
 </body></html>
