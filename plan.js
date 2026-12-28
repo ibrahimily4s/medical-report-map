@@ -64,6 +64,8 @@
     const used = new Set(), out = [];
     for (const [id, t, test, when, now, care, ask, again, help, src] of PLANS) if (test(c)) { let rows = O.filter(o => COVER[id].includes(o.k) && (id !== 'fine' || !used.has(o.i))); if (id === 'fine' && !rows.length) continue; rows.forEach(o => used.add(o.i)); if (!rows.length && id === 'kidney') rows = R.filter(o => /^(crea|egfr)$/.test(o.k)); if (!rows.length && /^(dm|pre)$/.test(id)) rows = R.filter(o => /^(a1c|gluf|glu)$/.test(o.k)); out.push({ id, t, when, rows, now: [...now], care: [...care], ask: [...ask], again, help, src: S[src] || null }); }
     const P = id => out.find(p => p.id === id), front = (id, s) => P(id)?.care.unshift(s);
+    /* Hemoglobin under 8 g/dL is severe anemia in adults (WHO, 2024) */
+    if (v('hgb') < 8) { let p = P('iron') || P('b12') || P('fol') || P('anemia'); if (p) { p.when = 'Call your doctor today or tomorrow'; p.now.unshift('Your hemoglobin is under 8 g/dL, which the World Health Organization classes as severe anemia. Call your doctor and read out the number. If they already know and are treating you, ask when to test again.', 'Take it easy until you have spoken to them. Avoid hard exercise.'); p.help = 'Chest pain, fainting, a racing heart, breathlessness at rest, heavy bleeding, or black or bloody stools. Go to emergency care.'; } }
     /* One plan must not work against another result on the same report */
     const kid = !!P('kidney'), khi = !!P('khi');
     if (khi || c.gfr < 45) for (const id of ['iron', 'ldl', 'pre', 'dm', 'tg', 'mglo', 'fol']) front(id, 'Your ' + (khi ? 'potassium is high' : 'kidney result is low') + ', so ask before eating more beans, lentils, nuts, potatoes or leafy greens. They contain a lot of potassium.');

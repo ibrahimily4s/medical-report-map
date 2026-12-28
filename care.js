@@ -87,19 +87,86 @@
   const ics = (t, d) => { const x = s => s.replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n'), n = d.replace(/-/g, ''), e = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8) + 1), p = v => String(v).padStart(2, '0'); return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Medical report map//EN', 'BEGIN:VEVENT', 'UID:' + n + '-' + Math.random().toString(36).slice(2) + '@medical-report-map', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART;VALUE=DATE:' + n, 'DTEND;VALUE=DATE:' + e.getFullYear() + p(e.getMonth() + 1) + p(e.getDate()), 'SUMMARY:' + x(t), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + x(t), 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'); };
   const FAM = { heart: 'Early heart disease', dm: 'Type 2 diabetes', colon: 'Bowel cancer', thy: 'Thyroid disease', thal: 'Thalassemia', kid: 'Kidney disease', chol: 'Very high cholesterol' };
   const famNotes = (H, R) => { const s = k => RX.pick(R)(k)?.st, c = k => RX.pick(R)(k)?.c, N = []; const has = k => H.includes(k); if (has('heart') && (s('ldl') === 'high' || s('lpa') === 'high')) N.push('Early heart disease in the family makes the cholesterol result matter more.'); if (has('chol') && c('ldl') >= 160) N.push('High LDL with a family history of very high cholesterol: ask about familial hypercholesterolemia.'); if (has('dm') && (c('a1c') >= 5.7 || c('gluf') >= 100)) N.push('Diabetes in the family raises the chance that this sugar result progresses.'); if (has('colon') && (s('ferr') === 'low' || s('hgb') === 'low')) N.push('Low iron or low hemoglobin with bowel cancer in the family should be mentioned to the doctor promptly.'); if (has('thal') && s('mcv') === 'low') N.push('Small red cells can come from thalassemia trait. Mention this before taking iron long term.'); if (has('thy') && (s('tsh') === 'high' || s('tsh') === 'low')) N.push('Thyroid disease in the family fits with checking thyroid antibodies.'); if (has('kid') && (s('crea') === 'high' || c('uacr') >= 30 || c('egfr') < 60)) N.push('Kidney disease in the family makes this kidney result worth repeating.'); return N; };
+  /* Reports come in many shapes. Portals and phone apps often stack the name, the value and the range on separate lines,
+     or lay results out as tiles. Those are put back together here, one result per line, with \u2003 between the parts. */
+  const NUM = '[<>≤≥]?\\s*\\d[\\d,]*\\.?\\d*', UN = "(?:%|[x×*]?\\s?10\\s?[\\^*eE]?\\s?\\d{1,2}\\s?\\/\\s?[uµμ]?[lL]|[a-zA-Zµμ][a-zA-Zµμ0-9*^().]*\\/[a-zA-Zµμ0-9.*^()\\/²]+(?:\\s?m2)?|\\/L|fL|pg|seconds|secs?|ratio)";
+  const FW = '(?:HH|LL|H|L|A|High|Low|Abnormal|Normal|Critical|In range|Out of range|Above range|Below range|Above normal|Below normal|Above high normal|Below low normal|[↑↓▲▼*!])';
+  const QL = '(?:negative|positive|non[- ]?reactive|reactive|not detected|none detected|detected|none seen|not seen|nil|absent|present|trace|small|moderate|large|few|many|occasional|rare|[1-4]\\s?\\+|\\+{1,4}|equivocal|indeterminate|borderline|immune|non[- ]?immune|yellow|pale yellow|straw|amber|clear|hazy|cloudy|slightly cloudy|turbid)', HPF = '(?:\\d+\\s*-\\s*\\d+|[<>]?\\s*\\d+)\\s*\\/\\s*[hl]\\.?p\\.?f\\.?';
+  const reV = new RegExp('^(?:(?:your|current|latest|test|patient)?\\s*(?:value|results?|reading|level|observed(?: value)?)\\s*:?\\s*)?(?:' + FW + '\\s+)?(' + NUM + ')\\s*(' + UN + ')?\\s*[(\\[]?(' + FW + '|[A-Z])?[)\\]]?\\s*(' + UN + ')?$', 'i');
+  const reQ = new RegExp('^(?:(?:your|current|latest|test)?\\s*(?:value|results?)\\s*:?\\s*)?(' + QL + '|' + HPF + ')\\s*(?:' + FW + ')?$', 'i');
+  const LAB = "(?:(?:standard|normal|reference|ref\\.?|biological|bio\\.?|expected|healthy|optimal|desired|desirable|lab|target)\\s*)*(?:ref\\.?(?:erence)?\\s*)?(?:range|interval|values?|limits?|ref\\.?|normal|reference)";
+  const reL = new RegExp('^' + LAB + '\\s*[:=-]?\\s*(.*)$', 'i'), reG = new RegExp('(\\d[\\d,]*\\.?\\d*\\s*(?:-|to)\\s*\\d[\\d,]*\\.?\\d*)|((?:≤|≥|<|>|up ?to|less than|more than|greater than|under|over|below|above)\\s*\\d[\\d,]*\\.?\\d*)', 'i');
+  const JUNK = /^(final( result)?s?|preliminary|results?|assessment|status|comments?|notes?|view\b.*|show\b.*|see\b.*|hide\b.*|share|graph|trends?|history|past results|details?|about this test|learn more|home|schedule|more|menu|back|lab detail|test results?|reference|range|value|units?|flag|name|component|warning\b.*|normal|abnormal|high|low|messages?|labs?|labs?\/.*|print|download|(date|time|order|collect|receiv|report|specimen|patient|doctor|physician|provider|ordered|performed|resulted|authorized|address|phone|fax|page|age|sex|gender|dob|mrn|acc)\b.*)$/i;
+  const PAIR = new RegExp('^([a-z][a-z0-9 .,()/%+-]{0,60}?)(?:\\s*[:=]\\s*|\\s+)(' + NUM + ')(?=\\s|$|[a-z%(\\[])(.*)$', 'i');
+  const S3 = '\u2003', tn = s => { s = s.replace(/^[•·▪*>\-–—✓!]+\s*/, '').replace(/\s*[:>›»]+$/, '').trim(); const m = s.match(/^[FPC]\s+(\S.*)$/); return m && !RX.keyOf(s) ? m[1].trim() : s; };
+  const nameLike = s => !reV.test(s) && !/^\W*\d[\d.,]*\s*((-|to)\s*\d|$)/.test(s) && /[a-z]{2}|^[A-Z][a-z]?$/i.test(s) && s.length <= 60 && s.split(' ').length <= 8 && !/\d{1,2}[/:]\d{2}|[.;?!]$|@|\b(is|are|was|were|your|you|this|may|the|due|has|have)\b/i.test(s) && !JUNK.test(s);
+  /* Words like clear or few only count as a result beside a test that is reported that way */
+  const okQ = (n, v) => !/^(small|moderate|large|few|many|occasional|rare|absent|present|yellow|pale yellow|straw|amber|clear|hazy|cloudy|slightly cloudy|turbid)$/i.test(v) || /colou?r|appear|clarity|transpar|ketone|blood|bilirubin|leuk|esterase|bacteria|cells?\b|casts?|crystals?|mucus|yeast|protein|glucose|sugar|nitrite|urobil|morpholog/i.test(n);
+  const flg = f => { f = (f || '').trim(); return /^(h|hh|high|above.*|↑|▲)$/i.test(f) ? 'H' : /^(l|ll|low|below.*|↓|▼)$/i.test(f) ? 'L' : /^(a|abnormal|out of range|critical|\*|!)$/i.test(f) ? 'A' : ''; };
+  const getR = x => { const y = RX.clean(x).replace(/\([^()\d]*\s[^()\d]*\)/g, ' ').trim(), m = y.match(reG); if (!m) { const q = y.match(new RegExp('^(' + QL + ')$', 'i')); return q ? { r: q[1], u: '', rest: '' } : null; } const o = y.replace(m[0], ' '), u = o.match(new RegExp('(?:^|[\\s(\\[])(' + UN + ')(?=$|[\\s)\\],])')); return { r: m[0].trim(), u: u ? (u[1].includes('(') ? u[1] : u[1].replace(/\)+$/, '')) : '', rest: o.replace(u ? u[1] : '', '').replace(/[()\[\]\s,:.-]/g, '') }; };
+  const oneU = k => { const c = Object.keys(RX.C[k][2]).filter(Boolean); return c.length === 1 ? { fl: 'fL', 'u/l': 'U/L' }[c[0]] || c[0] : ''; };
+  /* Is this line already a full result with a range? Then it is left alone. */
+  const stack = lines => {
+    const src = lines.map((t, i) => ({ t: RX.clean(t).replace(/\b(Hb\s?)?A(?:l|I|i|\|)[cC]\b/g, '$1A1c'), i, raw: t })), out = [];
+    /* Tiles side by side: a row of names, then a row of values under them */
+    const cells = t => t.split(/\s{2,}|\t+|\|/).map(x => x.trim()).filter(Boolean).reduce((A, x) => { if (A.length && /\d$/.test(A[A.length - 1]) && new RegExp('^' + UN + '$', 'i').test(x)) A[A.length - 1] += ' ' + x; else A.push(x); return A; }, []);
+    const L = []; for (let a = 0; a < src.length; a++) {
+      const P = cells(src[a].t), kn = P.filter(x => RX.keyOf(tn(x))).length;
+      if (P.length > 1 && kn === P.length) { const rows = [P]; let b = a + 1; for (; b < src.length && b < a + 7; b++) { const Q = cells(src[b].t); if (Q.length !== P.length || Q.every(x => RX.keyOf(tn(x)))) break; rows.push(Q); } if (rows.length > 1 && rows[1].every(x => reV.test(x) || reL.test(x) || getR(x))) { P.forEach((_, c) => rows.forEach((r, d) => L.push({ t: r[c], i: a + d, raw: r[c], sp: c }))); a = b - 1; continue; } }
+      /* "Hgb 7.6, Hct 28.0, MCV 74.3" */
+      const C = src[a].t.split(/\s*[,;|]\s+/), kv = x => { const m = x.replace(/^(?:and|labs?:?)\s+/i, '').match(PAIR); return m && RX.keyOf(tn(m[1])) && !reG.test(m[3]) ? m : null; }; if (C.length > 1 && C.every(kv)) { C.forEach(x => L.push({ t: x.replace(/^(?:and|labs?:?)\s+/i, ''), i: a, raw: x, full: 1 })); continue; }
+      L.push(src[a]);
+    }
+    let cur = null, last = null; const flush = () => {
+      const c = cur; cur = null; if (!c) return; const V = c.v; if (!V.length || !(c.r || c.u || c.kn || (c.q && okQ(c.n, V[0].v)))) { c.src.forEach(z => out.push({ t: z.raw, src: [z.i] })); return; }
+      /* The two ends of the range are often printed again under a bar. They are not the result. */
+      let v = V[0]; if (c.rf && c.r) { const e = (c.r.match(/\d[\d,]*\.?\d*/g) || []), o = V.filter(x => !e.includes(x.v)); if (o.length) v = o[0]; else if (e.length > 1 && e.every(x => V.some(z => z.v === x)) && V.length === 2) { c.src.forEach(z => out.push({ t: z.raw, src: [z.i] })); return; } }
+      const u = v.u || c.u || '', S = [...new Set(c.src.filter(z => !z.x).map(z => z.i))]; out.push({ t: [c.n, v.v, u, c.r || '', v.f || c.f || ''].join(S3), src: S, sp: c.src[0].sp });
+    };
+    for (const z of L) {
+      const t = z.t.replace(/\s+/g, ' ').trim(); if (!t) continue; if (/\u2003/.test(z.raw)) { flush(); out.push({ t: z.raw, src: [z.i] }); continue; }
+      const s = tn(t); let m;
+      const inl = !reV.test(t) && !reL.test(t) && !/\d{1,2}[/:]\d{2}/.test(t) && t.match(PAIR);
+      /* Name and value on one line. The range may be further along the line, or on the next one. */
+      if (inl && (RX.keyOf(tn(inl[1])) || (nameLike(tn(inl[1])) && reV.test((inl[2] + inl[3]).trim())))) {
+        flush(); const w = (inl[2] + inl[3]).trim().match(reV), n = tn(inl[1]); if (w) { cur = { n, kn: !!RX.keyOf(n), v: [{ v: w[1].replace(/\s/g, ''), u: w[2] || w[4] || '', f: flg(w[3]) }], src: [z], gap: 0, one: 1 }; if (z.full) flush(); } else out.push({ t: z.raw, src: [z.i] }); continue;
+      }
+      if (cur && (m = t.match(reL)) && (m[1] === '' || getR(m[1]))) { if (!cur.r && m[1]) { const g = getR(m[1]); cur.r = g.r; cur.u ||= g.u; cur.rf = !cur.v.length; } else if (!m[1]) cur.wr = 1; cur.src.push(z); cur.gap = 0; continue; }
+      if (cur && !cur.r && (m = getR(t)) && !m.rest && !(cur.kn === false && !cur.v.length)) { if (m.u || cur.v.length || cur.wr) { cur.r = m.r; cur.u ||= m.u; cur.rf = !cur.v.length; cur.src.push(z); cur.gap = 0; continue; } }
+      if (cur && (m = t.match(reV))) { cur.v.push({ v: m[1].replace(/\s/g, ''), u: m[2] || m[4] || '', f: flg(m[3]) }); cur.src.push(cur.v.length > 1 && !cur.rf ? { ...z, x: 1 } : z); cur.gap = 0; continue; }
+      if (cur && !cur.v.length && (m = t.match(reQ))) { cur.v.push({ v: m[1], u: '', f: '' }); cur.src.push(z); cur.gap = 0; cur.q = 1; continue; }
+      if (cur && cur.v.length && (m = t.match(new RegExp('^(' + FW + ')$', 'i')))) { cur.f = cur.f || flg(m[1]); cur.src.push(z); continue; }
+      if (cur && (m = t.match(new RegExp('^(?:units?\\s*:?\\s*)?[(\\[]?(' + UN + ')[)\\]]?$', 'i'))) && !RX.keyOf(s)) { cur.u ||= m[1].includes('(') ? m[1] : m[1].replace(/\)+$/, ''); cur.src.push(z); continue; }
+      const k = !!RX.keyOf(s);
+      if (k || nameLike(s)) {
+        const j = cur && !cur.v.length && !cur.r && last === cur.src[cur.src.length - 1] ? cur.n + ' ' + s : ''; if (j && !k && RX.keyOf(j)) { cur.n = j; cur.kn = true; cur.src.push(z); last = z; continue; }
+        /* A second word line right under a finished name with no value yet, such as a long official name */
+        if (cur && cur.kn && !k && !cur.v.length && /^\(.*\)$/.test(s)) { cur.src.push(z); continue; }
+        flush(); cur = { n: s, kn: k, v: [], src: [z], gap: 0 }; last = z; continue;
+      }
+      if (cur && ++cur.gap > 3) flush(); if (cur) cur.src.push({ ...z, x: 1 }); else out.push({ t: z.raw, src: [z.i] });
+    }
+    flush(); return out;
+  };
   /* Reads lab table lines without AI. Anything unclear is left out for the person to add. */
   const parse = t => {
     const out = [], skip = parse.skipped = [], RG = /(\d[\d,]*\.?\d*\s*(?:-|to)\s*\d[\d,]*\.?\d*)|((?:≤|≥|<|>)\s*\d[\d,]*\.?\d*)/i, FL = /(^|\s)(HH|LL|H|L|High|Low|Abnormal)(?=\s|$)/;
-    for (const raw of String(t).split(/\r?\n/)) {
-      const line = RX.clean(raw).replace(/\b(Hb\s?)?A(?:l|I|i|\|)[cC]\b/g, '$1A1c').replace(/[\t|]+/g, '  ').replace(/\s+/g, ' ').trim(); if (!line || line.length > 220) continue;
+    const HU = /^\W*(urinalysis|urine\b(?!.*\d)|complete urine|microscopic exam)/i, HB = /\b(cbc|blood count|ha?ematology|serum|metabolic|lipid|liver|thyroid|biochemistry|chemistry|blood)\b/i; let sec = '';
+    for (const { t: raw } of stack(String(t).split(/\r?\n/))) {
+      if (raw.includes(S3)) {
+        const [n, v, u0, r, f] = raw.split(S3), k = RX.keyOf(n), num = /^[<>≤≥]?\d[\d,]*\.?\d*$/.test(v), spec = /urine/i.test(n) ? 'urine' : sec || 'blood', u = (u0 === '/L' ? '' : u0) || (k && num ? oneU(k) : ''); if (num && !k && !r) continue; if (num && !r && !u && !f && n.replace(/\W/g, '').length < 3) continue;
+        const q0 = /^(negative|non[- ]?reactive|not detected|none detected|none seen|not seen|nil|absent)$/i; out.push({ n, v, u, r: num || q0.test(r) ? r : '', f: f || (!num && q0.test(r) && !q0.test(v) ? 'A' : ''), s: spec, q: raw }); continue;
+      }
+      if (raw.length < 70 && !/\d{2}/.test(raw)) { if (HU.test(raw)) sec = 'urine'; else if (HB.test(raw)) sec = ''; }
+      const line = RX.clean(raw).replace(/([a-z)])\s*:\s*(?=[<>≤≥]?\d)/gi, '$1: ').replace(/\b(Hb\s?)?A(?:l|I|i|\|)[cC]\b/g, '$1A1c').replace(/[\t|]+/g, '  ').replace(/\s+/g, ' ').trim(); if (!line || line.length > 220) continue; const qm = line.match(new RegExp('^([a-z][a-z0-9 .,()/-]{1,45}?)\\s*:?\\s+(' + QL + '|' + HPF + ')(?:\\s+(' + FW + '))?(?:\\s+(' + QL + '|' + HPF + '|\\d+\\s*-\\s*\\d+))?$', 'i')); if (qm && !reQ.test(line) && okQ(tn(qm[1]), qm[2]) && nameLike(tn(qm[1])) && tn(qm[1]).split(' ').length < 7) { const neg = /^(neg|non|not|none|nil|abs)/i; out.push({ n: tn(qm[1]), v: qm[2], u: '', r: qm[4] && neg.test(qm[4]) ? qm[4] : '', f: flg(qm[3]) || (qm[4] && neg.test(qm[4]) && !neg.test(qm[2]) ? 'A' : ''), s: sec || (/urine/i.test(line) ? 'urine' : 'blood'), q: raw.trim() }); continue; }
       const W = line.split(' '); let k = '', n = 0; for (let i = Math.min(7, W.length - 1); i > 0; i--) { const c = RX.keyOf(W.slice(0, i).join(' ')); if (c) { k = c; n = i; break; } }
       if (!n) { n = W.findIndex((w, i) => i > 0 && /^[<>≤≥]?\d[\d,]*\.?\d*$/.test(w)); if (n < 1 || !/[a-z]{2}/i.test(W[0])) continue; }
       const lose = () => { if ((k || RG.test(line)) && /\d/.test(line) && !/phone|fax|page|collect|report(ed)? |date|\bage\b|address|suite|zip|npi/i.test(line)) skip.push(raw.trim()); };
       let rest = W.slice(n).join(' ').replace(/^:\s*/, ''); const v = rest.match(/^([<>≤≥]?\s*\d[\d,]*\.?\d*)(?=\s|$|[a-z%])/i); if (!v) { lose(); continue; } rest = ' ' + rest.slice(v[0].length) + ' ';
       const f = rest.match(FL); if (f) rest = rest.replace(FL, ' '); let u = ''; const toks = rest.trim().split(' ').filter(Boolean);
       if (k) u = toks.find(x => RX.C[k][2][RX.unit(x)] != null) || ''; if (!u) u = toks.find(x => /^(%|[a-zµμ0-9*^().]*[a-zµμ][a-zµμ0-9*^().]*\/[a-zµμ0-9.*^()/]+|fL|pg)$/i.test(x)) || '';
-      if (u) rest = rest.replace(u, ' '); const g = rest.match(RG); if ((!g && !(k && u)) || (!k && !(g && u))) { lose(); continue; }
-      out.push({ n: W.slice(0, n).join(' ').replace(/:$/, ''), v: v[1].replace(/\s/g, ''), u, r: g ? g[0].trim() : '', f: f ? f[2] : '', s: /urine/i.test(line) ? 'urine' : 'blood', q: raw.trim() });
+      if (u) rest = rest.replace(u, ' '); const g = rest.match(RG); if (u === '/L') u = ''; if (k && !u) u = oneU(k); const bare = !k && g && !u && g[1] && !rest.replace(g[0], '').replace(/[()\[\]\s]/g, '') && nameLike(W.slice(0, n).join(' ')) && /\./.test(v[1] + g[0]); if (!bare && ((!g && !(k && u)) || (!k && !(g && u)))) { lose(); continue; }
+      out.push({ n: W.slice(0, n).join(' ').replace(/:$/, ''), v: v[1].replace(/\s/g, ''), u, r: g ? g[0].trim() : '', f: f ? f[2] : '', s: /urine/i.test(line) ? 'urine' : sec || 'blood', q: raw.trim() });
     }
     return out;
   };
@@ -107,9 +174,11 @@
   const MON = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
   const about = t => {
     const L = String(t).replace(/(date of birth|birth ?date|\bdob\b)\D{0,12}(\d[\d/.-]*|[a-z]{3,9} \d{1,2},? \d{4})/gi, ' ').split(/\r?\n/), p = v => String(v).padStart(2, '0'); let date = '';
-    const get = l => { let m = l.match(/\b(20\d\d)-(\d\d)-(\d\d)\b/); if (m) return m[0]; m = l.match(/\b([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,\s*|\s+)(20\d\d)\b/i); if (m && MON.includes(m[1].toLowerCase())) return m[3] + '-' + p(MON.indexOf(m[1].toLowerCase()) + 1) + '-' + p(m[2]); m = l.match(/\b(\d{1,2})[\s-]([a-z]{3})[a-z]*[\s,-]+(20\d\d)\b/i); if (m && MON.includes(m[2].toLowerCase())) return m[3] + '-' + p(MON.indexOf(m[2].toLowerCase()) + 1) + '-' + p(m[1]); m = l.match(/\b(\d{1,2})[/.](\d{1,2})[/.](20\d\d)\b/); if (m) { const a = +m[1], b = +m[2]; if (a > 12 && b <= 12) return m[3] + '-' + p(b) + '-' + p(a); if (b > 12 && a <= 12) return m[3] + '-' + p(a) + '-' + p(b); } return ''; };
+    /* 09/04 is read month first only when another date in the same report proves that order */
+    const D2 = [...String(t).matchAll(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g)], us = D2.some(m => +m[2] > 12 && +m[1] <= 12) && !D2.some(m => +m[1] > 12);
+    const get = l => { let m = l.match(/\b(20\d\d)-(\d\d)-(\d\d)\b/); if (m) return m[0]; m = l.match(/\b([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,\s*|\s+)(20\d\d)\b/i); if (m && MON.includes(m[1].toLowerCase())) return m[3] + '-' + p(MON.indexOf(m[1].toLowerCase()) + 1) + '-' + p(m[2]); m = l.match(/\b(\d{1,2})[\s-]([a-z]{3})[a-z]*[\s,-]+(20\d\d)\b/i); if (m && MON.includes(m[2].toLowerCase())) return m[3] + '-' + p(MON.indexOf(m[2].toLowerCase()) + 1) + '-' + p(m[1]); m = l.match(/\b(\d{1,2})[/.](\d{1,2})[/.](20\d\d)\b/); if (m) { const a = +m[1], b = +m[2]; if (a > 12 && b <= 12) return m[3] + '-' + p(b) + '-' + p(a); if (b > 12 && a <= 12) return m[3] + '-' + p(a) + '-' + p(b); if (us || a === b) return m[3] + '-' + p(a) + '-' + p(b); } return ''; };
     for (const l of [...L.filter(l => /collect|drawn|exam date|date of (exam|service|test|study)/i.test(l)), ...L]) { date = get(l); if (date) break; }
-    const T = L.join('\n'), a = T.match(/\bage\b\s*[:/-]?\s*(\d{1,3})\b/i) || T.match(/\b(\d{1,3})\s*(?:years?|yrs?|y\/?o)\b/i), s = T.match(/\b(?:sex|gender)\b\s*[:/-]?\s*(female|male|f|m)\b/i) || T.match(/\b\d{1,3}\s*(?:years?|yrs?|y)?\s*[/,]\s*(female|male|f|m)\b/i), im = T.match(/\b(ultrasound|sonogram|CT|MRI|X-?ray|radiograph|mammogra(?:m|phy)|echocardiogram|endoscopy|colonoscopy|biopsy|pathology)\b/i);
+    const T = L.join('\n'), a = T.match(/\bage\b\s*[:/-]?\s*(\d{1,3})\b/i) || T.match(/\b(\d{1,3})\s*(?:years?|yrs?|y\/?o|y(?=\s*[,/)]))\b/i), s = T.match(/\b(?:sex|gender)\b\s*[:/-]?\s*(female|male|f|m)\b/i) || T.match(/\b\d{1,3}\s*(?:years?|yrs?|y)?\s*[/,]\s*(female|male|f|m)\b/i), im = T.match(/\b(ultrasound|sonogram|CT|MRI|X-?ray|radiograph|mammogra(?:m|phy)|echocardiogram|endoscopy|colonoscopy|biopsy|pathology)\b/i);
     const head = im && L.map(l => l.trim()).find(l => l.length < 70 && new RegExp(im[1], 'i').test(l) && !/[.;]$/.test(l));
     return { date, age: a && +a[1] > 0 && +a[1] < 120 ? +a[1] : '', sex: s ? (/^f/i.test(s[1]) ? 'F' : 'M') : '', imaging: !!im && /finding|impression|technique|conclusion/i.test(T), title: head ? head.replace(/^(exam(ination)?|study|procedure)\s*:?\s*/i, '') : '' };
   };
@@ -129,6 +198,6 @@
     }
     return out;
   };
-  Object.assign(RX, { about, narr, parse, MED, med, medCheck, gaps, RCV, change, fhir, ics, FAM, famNotes });
+  Object.assign(RX, { stack, about, narr, parse, MED, med, medCheck, gaps, RCV, change, fhir, ics, FAM, famNotes });
   if (typeof module !== 'undefined') module.exports = RX;
 }
