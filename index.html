@@ -34,7 +34,7 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
 <style>
 #bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;min-height:64px}
 #logo{border:0;background:none;padding:8px 0;font-weight:700;font-size:18px;letter-spacing:-.01em;display:flex;gap:10px;align-items:center;margin-inline-end:auto}#logo svg{width:28px;height:28px}
-#bar .b{min-height:44px;padding:8px 18px}body:has(#vHome[hidden]) #fbH{display:none}#fbR{margin:26px 0 44px}
+.by{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font-size:16px;max-width:none}.by a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}#pitch>.by{color:#fff;font-size:16px;margin:0 0 12px;max-width:none}#pitch>.by a{color:#bfe9e3}#vReport>.by{padding-top:10px;margin-bottom:-14px}@media(max-width:360px){#logo,#fbH{white-space:nowrap}#bar #fbH{padding-inline:12px;font-size:15px}}#bar .b{min-height:44px;padding:8px 18px}body:has(#vHome[hidden]) #fbH{display:none}#fbR{margin:26px 0 44px}
 </style>
 <header id="bar" class="w"><button id="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0a4249"/><path d="M5 15h4l2.500-6 4.500 11 2.500-5H23" fill="none" stroke="#ffb59b" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>Report map</button><a class="b" id="fbH" href="https://docs.google.com/forms/d/e/1FAIpQLSd0LKLEepMr6I7sDGV4CivVCM0osaQ_08BeS_uNBzZZtXVSiA/viewform" target="_blank" rel="noopener noreferrer" style="text-decoration:none" hidden>Give feedback</a><button class="b" id="add">New report</button></header>
 
@@ -51,7 +51,7 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
 </style>
 <div id="vHome">
   <section id="hero" class="w">
-    <div id="pitch"><h1>Understand your lab report</h1><p>See what was tested, what your numbers mean, and what is going on inside your body.</p>
+    <div id="pitch"><p class="by"><span>Made by <b>Ibrahim Ilyas</b></span><a href="mailto:ibrahimmily4s@gmail.com?subject=Report%20map" aria-label="Email Ibrahim Ilyas at ibrahimmily4s@gmail.com">ibrahimmily4s@gmail.com</a></p><h1>Understand your lab report</h1><p>See what was tested, what your numbers mean, and what is going on inside your body.</p>
       <div id="duaB"></div>
       <div id="start"><h2>Get started</h2>
         <label class="b p" id="drop"><input type="file" id="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf,application/json,.json"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span>Upload your lab report</span></label>
@@ -135,6 +135,7 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
 </style>
 <dialog id="sh" aria-labelledby="shH"><div id="shT"><i class="ex">!</i><h3 id="shH"></h3><button id="shX" aria-label="Close">×</button></div><p id="shW"></p><div id="shP"></div><div class="chips" id="shA"></div><div id="shF"></div><p id="shN" role="alert"></p><div class="row" id="shB"></div></dialog>
 <div id="vReport" class="w" hidden>
+  <p class="by"><span>Made by <b>Ibrahim Ilyas</b></span><a href="mailto:ibrahimmily4s@gmail.com?subject=Report%20map" aria-label="Email Ibrahim Ilyas at ibrahimmily4s@gmail.com">ibrahimmily4s@gmail.com</a></p>
   <div id="rh"><p class="m" id="meta"></p><h1 id="rt0"></h1><button id="me" hidden><i class="ex">!</i><span></span></button><label class="f" id="pickL">Report<select id="pick"></select></label><button id="todo" hidden><i class="ex">!</i><span></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div id="due" hidden></div><div id="urgent" role="alert" hidden></div>
     <div id="tabs" role="tablist"><button role="tab" data-t="over">Overview</button><button role="tab" data-t="vals">Values</button><button role="tab" data-t="next">Next steps</button><button role="tab" data-t="more">Tools</button></div></div>
 
@@ -236,12 +237,12 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
     <div id="inNav"><button class="b" id="inBack">Back</button><button class="b p" id="inNext">Next</button><button class="b x" id="inMore">Explain more</button></div></div>
 </div></dialog>
 
-<script src="data.js?v=1798440353"></script>
-<script src="care.js?v=1798440353"></script>
-<script src="story.js?v=1798440353"></script>
-<script src="plan.js?v=1798440353"></script>
-<script src="xray.js?v=1798440353"></script>
-<script src="inside.js?v=1798440353"></script>
+<script src="data.js?v=1798440815"></script>
+<script src="care.js?v=1798440815"></script>
+<script src="story.js?v=1798440815"></script>
+<script src="plan.js?v=1798440815"></script>
+<script src="xray.js?v=1798440815"></script>
+<script src="inside.js?v=1798440815"></script>
 <script>
 {
 const $ = i => document.getElementById(i), E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -853,6 +854,6 @@ Promise.all([use('db'), use('user')]).then(async ([d, u]) => {
 </script>
 <script>
 /* Loads the newest version if the phone kept an old copy. Only on the home page, never with a report open. */
-(() => { const V = '1798440353', chk = () => { if (location.hash && location.hash !== '#home') return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || location.hash === '#home')) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
+(() => { const V = '1798440815', chk = () => { if (location.hash && location.hash !== '#home') return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || location.hash === '#home')) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
 </script>
 </body></html>
