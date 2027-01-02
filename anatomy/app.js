@@ -10,8 +10,12 @@ const low = s => s.toLowerCase();
 const norm = s => low(s).replace(/oesoph/g, 'esoph').replace(/coeliac/g, 'celiac').replace(/caec/g, 'cec').replace(/haem/g, 'hem').replace(/peroneal|peroneus/g, 'fibular').replace(/[^a-z0-9]+/g, ' ').trim();
 
 // ---------- atlas ----------
+// says plainly what went wrong instead of waiting forever
+const fail = t => { $('loadT').textContent = t; $('loadB').parentElement.hidden = true; $('load').style.cssText = 'inset:0;display:grid;place-content:center;font-size:17px;max-width:340px;margin:auto'; ['rail', 'peel', 'sys', 'tabs'].forEach(i => { $(i).style.display = 'none'; }); throw Error(t); };
+if ($('toClaro')) $('toClaro').onclick = () => { if (parent !== window) parent.postMessage('claro:close-body', location.origin); else location.href = '../'; };
+{ const g = document.createElement('canvas').getContext('webgl2'); if (!g) fail('This browser cannot show 3D right now. Turn on hardware acceleration, or open this page in an up to date Chrome, Safari or Edge.'); g.getExtension('WEBGL_lose_context')?.loseContext(); }
 $('loadT').textContent = 'Opening the atlas';
-const atlas = await (await fetch('atlas.json')).json();
+const atlas = await fetch('atlas.json').then(r => r.ok ? r.json() : Promise.reject()).catch(() => fail('The body could not be loaded. Check your connection, then open it again.'));
 const P = atlas.parts, G = atlas.groups, LM = atlas.landmarks;
 const byName = new Map(); P.forEach((p, i) => { if (p.L === 'attach') return; if (!byName.has(p.n)) byName.set(p.n, []); byName.get(p.n).push(i); });
 const DRAPE = P.findIndex(p => p.n === 'Privacy drape') * 2; byName.delete('Privacy drape');
@@ -517,5 +521,4 @@ function follow(h) {
   if (k === 'condition' && COND.some(c => c.id === v)) { tab = 'explain'; condition(v); tabsUI(); }
 }
 follow(location.hash); addEventListener('hashchange', () => follow(location.hash));
-$('toClaro').onclick = () => { if (parent !== window) parent.postMessage('claro:close-body', location.origin); else location.href = '../'; };
 window.__ready = true; window.__app = { enterMicro, MICRO, get mi() { return mi; }, pickMicro, V, condition, select, keysOf, get S() { return S; }, get vis() { return vis; }, COND, P, tap: k => quizTap(k) };

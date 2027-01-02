@@ -287,16 +287,16 @@ label.f{display:block;font-weight:600;font-size:14.5px}label.f>*{margin-top:5px;
     <div id="inNav"><button class="b" id="inBack">Back</button><button class="b p" id="inNext">Next</button><button class="b x" id="inMore">Explain more</button></div></div>
 </div></dialog>
 
-<script src="data.js?v=1798878412"></script>
-<script src="care.js?v=1798878412"></script>
-<script src="story.js?v=1798878412"></script>
-<script src="plan.js?v=1798878412"></script>
-<script src="more.js?v=1798878412"></script>
-<script src="xray.js?v=1798878412"></script>
-<script src="views.js?v=1798878412"></script>
-<script src="account.js?v=1798878412"></script>
-<script src="explore.js?v=1798878412"></script>
-<script src="inside.js?v=1798878412"></script>
+<script src="data.js?v=1798878980"></script>
+<script src="care.js?v=1798878980"></script>
+<script src="story.js?v=1798878980"></script>
+<script src="plan.js?v=1798878980"></script>
+<script src="more.js?v=1798878980"></script>
+<script src="xray.js?v=1798878980"></script>
+<script src="views.js?v=1798878980"></script>
+<script src="account.js?v=1798878980"></script>
+<script src="explore.js?v=1798878980"></script>
+<script src="inside.js?v=1798878980"></script>
 <script>
 {
 const $ = i => document.getElementById(i), E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -641,13 +641,13 @@ const readText = async (t, src, low, xr) => {
   if (src !== 'photo') RX.cum = ''; if (!sample) { const i = RX.about(t); if (!i.imaging) t = RX.stack(t.split(/\r?\n/)).map(g => g.t).join('\n'); if (xr) Object.assign(i, { imaging: true, title: 'X-ray report' }); const finds = i.imaging ? RX.narr(t) : [], rows = i.imaging && finds.length ? [] : RX.parse(t); if (!finds.length && RX.biopsy(t) && rows.filter(r => /^[<>]?[\d.,]+$/.test(r.v)).length < 4) throw { say: 'This looks like a biopsy or pathology report. This page does not explain those, because a short summary could mislead you. Go through it with your doctor.' }; if (!rows.length && !finds.length) throw { say: 'The page was read, but no test results were found on it. Try a photo that shows the test names and their numbers, or type the results in.' }; finds.forEach(f => { f.p = f.ok ? 'The report describes this as normal.' : 'The report mentions: ' + Inside.kind(f.q).toLowerCase() + '.'; }); const seen = {}, uq = finds.filter(f => { const k = f.o + f.side + f.ok + Inside.kind(f.q); if (!f.ok && seen[k]) return false; seen[k] = 1; return true; }); if (src === 'photo' && mixd) i.date = mixd[mixd.length - 1]; return accept({ title: i.title || (i.imaging ? 'Imaging report' : 'Lab results'), date: i.date, age: i.age, sex: i.sex, skip: i.imaging && finds.length ? [] : (RX.parse(t), RX.parse.skipped.filter((x, n, a) => a.indexOf(x) === n)), rows: (d5 => (rows || []).map(r => { r.dbl = low?.(r) || (low && d5.includes(r) ? 'The white cell percentages do not add up to 100. Check this one against the picture.' : ''); return r; }))(RX.diff100(rows || [])), finds: uq }, src, src === 'photo' ? '' : t); } busy('Reading the report. This can take a minute.'); return accept(await sample.json(SCHEMA + '\n\nReport text:\n<report>\n' + t.slice(0, 120000) + '\n</report>', { signal: ctl.signal, modelTier: 'complex' }), src, t); };
 /* Photos on the website: read on this device by two separate readers, and compared */
 let rdr = null, mixd = ''; const strips = new Map();
-const reader = () => rdr ??= new Promise((y, n) => { const w = new Worker('ocr/worker.js?v=1798878412'); w.onerror = () => n({ old: 1 }); w.onmessage = e => { if (e.data.t === 'ready') { w.onerror = null; y(w); } else if (e.data.t === 'err') n({ old: 1 }); }; w.postMessage({ t: 'load' }); }).catch(e => { rdr = null; throw e; });
+const reader = () => rdr ??= new Promise((y, n) => { const w = new Worker('ocr/worker.js?v=1798878980'); w.onerror = () => n({ old: 1 }); w.onmessage = e => { if (e.data.t === 'ready') { w.onerror = null; y(w); } else if (e.data.t === 'err') n({ old: 1 }); }; w.postMessage({ t: 'load' }); }).catch(e => { rdr = null; throw e; });
 const strip = (c, l) => { const h = l.h * 1.5, a = Math.atan2(l.z.y - l.a.y, l.z.x - l.a.x || 1), w = Math.hypot(l.r - l.l, (l.r - l.l) * Math.tan(a)) + h, k = Math.min(1, 1000 / w), o = document.createElement('canvas'); o.width = w * k; o.height = h * k; const x = o.getContext('2d'); x.scale(k, k); x.translate(h / 2, h / 2); x.rotate(-a); x.translate(-l.l, -(l.a.y + (l.l - l.a.x) * Math.tan(a))); x.drawImage(c, 0, 0); return o.toDataURL('image/jpeg', .8); };
 /* The picture for a result that was printed over several lines */
 const block = (c, P) => { const h = Math.max(...P.map(p => p.h)), x0 = Math.max(0, Math.min(...P.map(p => p.l)) - h / 2), x1 = Math.min(c.width, Math.max(...P.map(p => p.r)) + h / 2), ys = P.flatMap(p => [p.a.y, p.z.y]), y0 = Math.max(0, Math.min(...ys) - h * .9), y1 = Math.min(c.height, Math.max(...ys) + h * .9), k = Math.min(1, 1000 / (x1 - x0)), o = document.createElement('canvas'); o.width = (x1 - x0) * k; o.height = (y1 - y0) * k; o.getContext('2d').drawImage(c, x0, y0, x1 - x0, y1 - y0, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', .8); };
-$('file').addEventListener('click', () => { if (site) (RX.lines ? Promise.resolve() : lib('ocr/rows.js?v=1798878412')).then(reader).catch(() => {}); });
+$('file').addEventListener('click', () => { if (site) (RX.lines ? Promise.resolve() : lib('ocr/rows.js?v=1798878980')).then(reader).catch(() => {}); });
 const ocr = async bl => {
-  busy('Getting the reader ready. The first time takes a little longer.'); let W; const sig = ctl.signal; try { if (!RX.lines) await lib('ocr/rows.js?v=1798878412'); W = await reader(); } catch (e) { if (sig.aborted) throw { code: 'cancelled' }; return ocrOld(bl); } if (sig.aborted) throw { code: 'cancelled' };
+  busy('Getting the reader ready. The first time takes a little longer.'); let W; const sig = ctl.signal; try { if (!RX.lines) await lib('ocr/rows.js?v=1798878980'); W = await reader(); } catch (e) { if (sig.aborted) throw { code: 'cancelled' }; return ocrOld(bl); } if (sig.aborted) throw { code: 'cancelled' };
   let txt = ''; const inf = new Map(), pgs = []; strips.clear(); mixd = ''; RX.cum = ''; const ID = {};
   for (let i = 0; i < bl.length; i++) {
     const pg = bl.length > 1 ? ' Page ' + (i + 1) + ' of ' + bl.length + '.' : ''; busy('Finding the text.' + pg);
@@ -848,7 +848,7 @@ const cmpDraw = () => {
     + (G.newOnly.length ? fold(G.newOnly.length + ' only on the newer report', '<p>' + nm(G.newOnly, 'n') + '</p>') : '') + (G.oldOnly.length ? fold(G.oldOnly.length + ' only on the older report', '<p>' + nm(G.oldOnly, 'o') + '</p>') : '') + '<p class="s" style="margin-top:22px">Labs and machines differ, so small changes can happen without anything changing in your body. Ask your doctor what a change means for you.</p>';
   if ($('cmpS')) $('cmpS').onchange = e => { S.cmp = [rep.id, e.target.value]; S.flip = false; cmpDraw(); }; if ($('cmpX')) $('cmpX').onclick = () => { S.flip = !S.flip; cmpDraw(); };
 };
-$('cmpF').onclick = () => { $('cmpM').textContent = ''; if (site) (RX.lines ? Promise.resolve() : lib('ocr/rows.js?v=1798878412')).then(reader).catch(() => {}); };
+$('cmpF').onclick = () => { $('cmpM').textContent = ''; if (site) (RX.lines ? Promise.resolve() : lib('ocr/rows.js?v=1798878980')).then(reader).catch(() => {}); };
 $('cmpF').onchange = e => { if (!e.target.files.length || rep.sample) return; S.cmpFor = rep.id; S.flip = false; files(e.target.files); };
 /* Simple view: the whole story in big text. Picture, each number, what it means, what to do, what is fine. */
 let ezOn = 0; const ezStop = () => { ezOn++; hush(); document.querySelectorAll('.ez.on').forEach(x => x.classList.remove('on')); if ($('ezL')) $('ezL').lastChild.textContent = 'Read it to me'; };
@@ -989,6 +989,6 @@ Promise.all([use('db'), use('user')]).then(async ([d, u]) => {
 </script>
 <script>
 /* Loads the newest version if the phone kept an old copy. Only on the home page, never with a report open. */
-(() => { const V = '1798878412', chk = () => { if (location.hash && location.hash !== '#home') return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || location.hash === '#home')) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
+(() => { const V = '1798878980', chk = () => { if (location.hash && location.hash !== '#home') return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || location.hash === '#home')) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
 </script>
 </body></html>
