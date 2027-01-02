@@ -426,7 +426,7 @@ let LV = null; const live = async (cv, sc, R, o = {}) => {
 const LEG = {}; for (const k in TOPIC) TOPIC[k].forEach(t => LEG[t[0]] = t[5]);
 window.Inside = {
   live, film, stopFilm: () => XL?.stop(), legend: s => LEG[s] || [], stopLive: () => LV?.stop(),
-  has: o => !!DOES[o], kind: q => KIND.find(k => k[0].test(q))[2],
+  has: o => !!DOES[o], does: o => DOES[o]?.[0] || '', kind: q => KIND.find(k => k[0].test(q))[2],
   async open(a) {
     A = a; steps = build(); at = 0; D('inTabs').innerHTML = steps.map((s, i) => '<button data-s="' + i + '" aria-pressed="false">' + s.tab + '</button>').join(''); document.documentElement.classList.add('in3d'); blank(); if (!D('in').open) D('in').showModal(); fill(); D('inMsg').textContent = 'Loading 3D...'; const s = a.find ? steps.findIndex(s => s.f === a.find) : a.key ? steps.findIndex(s => s.id === 'micro' && (TOPIC[a.org] || []).find(t => t[0] === s.s)?.[1].includes(a.key)) : 0;
     D('inH').textContent = steps[Math.max(0, s)].h; D('inB').innerHTML = steps[Math.max(0, s)].b;
