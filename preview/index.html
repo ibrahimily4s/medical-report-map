@@ -43,6 +43,7 @@ body{-webkit-font-smoothing:antialiased;padding-bottom:120px}
 #body3d{position:fixed;inset:0;z-index:20;background:#fff;visibility:hidden}#body3d.on{visibility:visible}#body3d iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .6s}#body3d.live iframe{opacity:1}#body3d>img{position:absolute;left:50%;top:15vh;height:102vh;transform:translateX(-50%);max-width:none;transition:opacity .6s}#body3d.live>img{opacity:0}
 #hi{position:fixed;z-index:22;left:24px;right:86px;top:max(18px,env(safe-area-inset-top));color:#0b0b0d;pointer-events:none;transition:opacity .25s}#hi h1{font-size:36px;line-height:1.1;letter-spacing:-.025em}#hi.off{opacity:0;visibility:hidden}
 #duaL{pointer-events:auto;display:block;border:0;background:none;padding:6px 0;min-height:44px;color:#4b4b55;font:500 21px/1.5 "Geeza Pro","SF Arabic","Noto Naskh Arabic",serif}
+#tip{position:fixed;z-index:21;left:72px;right:72px;bottom:0;padding:70px 4px calc(max(22px,env(safe-area-inset-bottom)) + 80px);text-align:center;color:#3c3c44;font-size:15px;line-height:1.35;background:linear-gradient(#fff0,#fffffff0 42%,#fff 65%);-webkit-mask-image:linear-gradient(90deg,#0000,#000 14px,#000 calc(100% - 14px),#0000);mask-image:linear-gradient(90deg,#0000,#000 14px,#000 calc(100% - 14px),#0000);pointer-events:none;transition:opacity .25s}#tip.off{opacity:0;visibility:hidden}#tip p{max-width:270px;margin:0 auto}#tip b{display:block;font-size:18px;color:#0b0b0d;letter-spacing:-.01em;margin-bottom:2px}@media(max-width:359px){#tip{font-size:13.5px}#tip b{font-size:15.5px}}#tip svg{width:17px;height:17px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 #dock{position:fixed;z-index:30;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:276px;height:66px;padding:5px;border-radius:33px;display:grid;grid-template-columns:repeat(3,1fr);background:light-dark(#ffffffb8,#1c1c20c4);border:1px solid light-dark(#00000014,#ffffff2e);box-shadow:0 10px 34px #14142829;-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);transition:transform .3s,opacity .3s}#dock.off{transform:translate(-50%,120px);opacity:0;visibility:hidden}
 #dock.dark{background:#1c1c20c4;border-color:#ffffff2e;color:#fff}#dock button{border:0;border-radius:28px;background:none;font-weight:600;font-size:16px;color:inherit}#dock [aria-pressed=true]{background:var(--act);color:var(--acti)}#dock.dark [aria-pressed=true]{background:#fff;color:#000}
 #duaD,#visit{border:0;color:#0b0b0d;background:#fff}#duaD{position:fixed;inset:auto 0 0;width:100%;max-width:560px;max-height:88vh;margin:0 auto;border-radius:32px 32px 0 0;padding:20px 24px 40px;overflow:auto}#duaD::backdrop{background:#0005}#duaD .dua{padding:0;margin:0;max-width:none;background:none}#duaD .x{float:right}#duaD [lang=ar]{font-size:25px!important;line-height:1.9!important}.x0{border:0;width:44px;height:44px;border-radius:22px;background:#f2f2f5;font-size:22px;line-height:1}
@@ -71,6 +72,7 @@ body{-webkit-font-smoothing:antialiased;padding-bottom:120px}
 </style>
 <script>window.__hash0=location.hash;window.__tab=/^#(read|check|report|xray)$/.test(__hash0)?'report':__hash0==='#learn'?'learn':'body'</script><div id="body3d"><img src="art/x-body.webp" alt=""></div>
 <div id="hi"><h1>Claro</h1><button id="duaL" lang="ar" dir="rtl" aria-label="A dua for health. Open the full dua.">اللَّهُمَّ عَافِنِي فِي بَدَنِي</button></div>
+<div id="tip"><p><b>Explore the human body</b>Tap any part to learn about it. Tap <svg viewBox="0 0 24 24" role="img" aria-label="the layers button"><path d="M12 3l9 5-9 5-9-5zM3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/></svg> to pick a system.</p></div>
 <nav id="dock" aria-label="Main"><button data-dock="report">Report</button><button data-dock="body" aria-pressed="true">Body</button><button data-dock="learn">Learn</button></nav>
 <dialog id="duaD"><button class="x0 x" id="duaX" aria-label="Close">×</button><div id="duaB"></div></dialog>
 <div id="visitT" hidden><span id="visitN"></span><button class="x0" id="visitP" aria-label="Draw on the body" aria-pressed="false"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></svg></button><button class="x0" id="visitX" aria-label="End visit">×</button></div><section id="visitC" hidden></section>
@@ -285,15 +287,15 @@ body{-webkit-font-smoothing:antialiased;padding-bottom:120px}
     <div id="inNav"><button class="b" id="inBack">Back</button><button class="b p" id="inNext">Next</button><button class="b x" id="inMore">Explain more</button></div></div>
 </div></dialog>
 
-<script src="data.js?v=1798900819"></script>
-<script src="care.js?v=1798900819"></script>
-<script src="story.js?v=1798900819"></script>
-<script src="more.js?v=1798900819"></script>
-<script src="xray.js?v=1798900819"></script>
-<script src="views.js?v=1798900819"></script>
-<script src="account.js?v=1798900819"></script>
-<script src="shell.js?v=1798900819"></script>
-<script src="inside.js?v=1798900819"></script>
+<script src="data.js?v=1798917340"></script>
+<script src="care.js?v=1798917340"></script>
+<script src="story.js?v=1798917340"></script>
+<script src="more.js?v=1798917340"></script>
+<script src="xray.js?v=1798917340"></script>
+<script src="views.js?v=1798917340"></script>
+<script src="account.js?v=1798917340"></script>
+<script src="shell.js?v=1798917340"></script>
+<script src="inside.js?v=1798917340"></script>
 <script>
 {
 const $ = i => document.getElementById(i), E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -621,13 +623,13 @@ const readText = async (t, src, low, xr) => {
   if (src !== 'photo') RX.cum = ''; if (!sample) { const i = RX.about(t); if (!i.imaging) t = RX.stack(t.split(/\r?\n/)).map(g => g.t).join('\n'); if (xr) Object.assign(i, { imaging: true, title: 'X-ray report' }); const finds = i.imaging ? RX.narr(t) : [], rows = i.imaging && finds.length ? [] : RX.parse(t); if (!finds.length && RX.biopsy(t) && rows.filter(r => /^[<>]?[\d.,]+$/.test(r.v)).length < 4) throw { say: 'This looks like a biopsy or pathology report. This page does not explain those, because a short summary could mislead you. Go through it with your doctor.' }; if (!rows.length && !finds.length) throw { say: 'The page was read, but no test results were found on it. Try a photo that shows the test names and their numbers, or type the results in.' }; finds.forEach(f => { f.p = f.ok ? 'The report describes this as normal.' : 'The report mentions: ' + Inside.kind(f.q).toLowerCase() + '.'; }); const seen = {}, uq = finds.filter(f => { const k = f.o + f.side + f.ok + Inside.kind(f.q); if (!f.ok && seen[k]) return false; seen[k] = 1; return true; }); if (src === 'photo' && mixd) i.date = mixd[mixd.length - 1]; return accept({ title: i.title || (i.imaging ? 'Imaging report' : 'Lab results'), date: i.date, age: i.age, sex: i.sex, skip: i.imaging && finds.length ? [] : (RX.parse(t), RX.parse.skipped.filter((x, n, a) => a.indexOf(x) === n)), rows: (d5 => (rows || []).map(r => { r.dbl = low?.(r) || (low && d5.includes(r) ? 'The white cell percentages do not add up to 100. Check this one against the picture.' : ''); return r; }))(RX.diff100(rows || [])), finds: uq }, src, src === 'photo' ? '' : t); } busy('Reading the report. This can take a minute.'); return accept(await sample.json(SCHEMA + '\n\nReport text:\n<report>\n' + t.slice(0, 120000) + '\n</report>', { signal: ctl.signal, modelTier: 'complex' }), src, t); };
 /* Photos on the website: read on this device by two separate readers, and compared */
 let rdr = null, mixd = ''; const strips = new Map();
-const reader = () => rdr ??= new Promise((y, n) => { const w = new Worker('ocr/worker.js?v=1798900819'); w.onerror = () => n({ old: 1 }); w.onmessage = e => { if (e.data.t === 'ready') { w.onerror = null; y(w); } else if (e.data.t === 'err') n({ old: 1 }); }; w.postMessage({ t: 'load' }); }).catch(e => { rdr = null; throw e; });
+const reader = () => rdr ??= new Promise((y, n) => { const w = new Worker('ocr/worker.js?v=1798917340'); w.onerror = () => n({ old: 1 }); w.onmessage = e => { if (e.data.t === 'ready') { w.onerror = null; y(w); } else if (e.data.t === 'err') n({ old: 1 }); }; w.postMessage({ t: 'load' }); }).catch(e => { rdr = null; throw e; });
 const strip = (c, l) => { const h = l.h * 1.5, a = Math.atan2(l.z.y - l.a.y, l.z.x - l.a.x || 1), w = Math.hypot(l.r - l.l, (l.r - l.l) * Math.tan(a)) + h, k = Math.min(1, 1000 / w), o = document.createElement('canvas'); o.width = w * k; o.height = h * k; const x = o.getContext('2d'); x.scale(k, k); x.translate(h / 2, h / 2); x.rotate(-a); x.translate(-l.l, -(l.a.y + (l.l - l.a.x) * Math.tan(a))); x.drawImage(c, 0, 0); return o.toDataURL('image/jpeg', .8); };
 /* The picture for a result that was printed over several lines */
 const block = (c, P) => { const h = Math.max(...P.map(p => p.h)), x0 = Math.max(0, Math.min(...P.map(p => p.l)) - h / 2), x1 = Math.min(c.width, Math.max(...P.map(p => p.r)) + h / 2), ys = P.flatMap(p => [p.a.y, p.z.y]), y0 = Math.max(0, Math.min(...ys) - h * .9), y1 = Math.min(c.height, Math.max(...ys) + h * .9), k = Math.min(1, 1000 / (x1 - x0)), o = document.createElement('canvas'); o.width = (x1 - x0) * k; o.height = (y1 - y0) * k; o.getContext('2d').drawImage(c, x0, y0, x1 - x0, y1 - y0, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', .8); };
-$('file').addEventListener('click', () => { if (site) (RX.lines ? Promise.resolve() : lib('ocr/rows.js?v=1798900819')).then(reader).catch(() => {}); });
+$('file').addEventListener('click', () => { if (site) (RX.lines ? Promise.resolve() : lib('ocr/rows.js?v=1798917340')).then(reader).catch(() => {}); });
 const ocr = async bl => {
-  busy('Getting the reader ready. The first time takes a little longer.'); let W; const sig = ctl.signal; try { if (!RX.lines) await lib('ocr/rows.js?v=1798900819'); W = await reader(); } catch (e) { if (sig.aborted) throw { code: 'cancelled' }; return ocrOld(bl); } if (sig.aborted) throw { code: 'cancelled' };
+  busy('Getting the reader ready. The first time takes a little longer.'); let W; const sig = ctl.signal; try { if (!RX.lines) await lib('ocr/rows.js?v=1798917340'); W = await reader(); } catch (e) { if (sig.aborted) throw { code: 'cancelled' }; return ocrOld(bl); } if (sig.aborted) throw { code: 'cancelled' };
   let txt = ''; const inf = new Map(), pgs = []; strips.clear(); mixd = ''; RX.cum = ''; const ID = {};
   for (let i = 0; i < bl.length; i++) {
     const pg = bl.length > 1 ? ' Page ' + (i + 1) + ' of ' + bl.length + '.' : ''; busy('Finding the text.' + pg);
@@ -827,7 +829,7 @@ const cmpDraw = () => {
     + (G.newOnly.length ? fold(G.newOnly.length + ' only on the newer report', '<p>' + nm(G.newOnly, 'n') + '</p>') : '') + (G.oldOnly.length ? fold(G.oldOnly.length + ' only on the older report', '<p>' + nm(G.oldOnly, 'o') + '</p>') : '') + '<p class="s" style="margin-top:22px">Labs and machines differ, so small changes can happen without anything changing in your body. Ask your doctor what a change means for you.</p>';
   if ($('cmpS')) $('cmpS').onchange = e => { S.cmp = [rep.id, e.target.value]; S.flip = false; cmpDraw(); }; if ($('cmpX')) $('cmpX').onclick = () => { S.flip = !S.flip; cmpDraw(); };
 };
-$('cmpF').onclick = () => { $('cmpM').textContent = ''; if (site) (RX.lines ? Promise.resolve() : lib('ocr/rows.js?v=1798900819')).then(reader).catch(() => {}); };
+$('cmpF').onclick = () => { $('cmpM').textContent = ''; if (site) (RX.lines ? Promise.resolve() : lib('ocr/rows.js?v=1798917340')).then(reader).catch(() => {}); };
 $('cmpF').onchange = e => { if (!e.target.files.length || rep.sample) return; S.cmpFor = rep.id; S.flip = false; files(e.target.files); };
 /* Simple view: the whole story in big text. Picture, each number, what it means, what to do, what is fine. */
 let ezOn = 0; const ezStop = () => { ezOn++; hush(); document.querySelectorAll('.ez.on').forEach(x => x.classList.remove('on')); if ($('ezL')) $('ezL').lastChild.textContent = 'Read it to me'; };
@@ -970,6 +972,6 @@ Promise.all([use('db'), use('user')]).then(async ([d, u]) => {
 </script>
 <script>
 /* Loads the newest version if the phone kept an old copy. Only on the home page, never with a report open. */
-(() => { const V = '1798900819', chk = () => { if (location.hash && !/^#(home|body|learn)$/.test(location.hash)) return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || /^#(home|body|learn)$/.test(location.hash))) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
+(() => { const V = '1798917340', chk = () => { if (location.hash && !/^#(home|body|learn)$/.test(location.hash)) return; fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : V).then(v => { v = v.trim(); if (/^\d+$/.test(v) && +v > +V && new URLSearchParams(location.search).get('v') !== v && (!location.hash || /^#(home|body|learn)$/.test(location.hash))) location.replace(location.pathname + '?v=' + v); }).catch(() => {}); }; chk(); addEventListener('pageshow', e => e.persisted && chk()); })();
 </script>
 </body></html>

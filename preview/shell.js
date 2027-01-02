@@ -8,7 +8,7 @@
   const tell = m => { m = { claro: 'do', ...m }; ready ? fr.contentWindow.postMessage(m, location.origin) : queue.push(m); };
   const paint = () => {
     window.__tab = tab;
-    const on3d = tab !== 'report'; stage.classList.toggle('on', on3d); document.documentElement.classList.toggle('lockd', on3d); $('hi').classList.toggle('off', !(tab === 'body' && st.home && !visit));
+    const on3d = tab !== 'report'; stage.classList.toggle('on', on3d); document.documentElement.classList.toggle('lockd', on3d); ['hi', 'tip'].forEach(i => $(i).classList.toggle('off', !(tab === 'body' && st.home && !visit)));
     $('dock').classList.toggle('off', !!visit || (on3d && !st.bar)); $('dock').classList.toggle('dark', on3d && st.dark);
     document.querySelectorAll('#dock button').forEach(b => b.setAttribute('aria-pressed', b.dataset.dock === tab));
   };
