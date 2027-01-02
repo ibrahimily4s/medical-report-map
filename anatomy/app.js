@@ -1,6 +1,6 @@
-import { LAYERS, SYSTEMS, PEEL, SYN, PLAIN, MUS, COND } from './data.js';
-import { createViewer, FLAG } from './viewer.js';
-import { MICRO, partsOf } from './micro.js';
+import { LAYERS, SYSTEMS, PEEL, SYN, PLAIN, MUS, COND } from './data.js?b1798895699';
+import { createViewer, FLAG } from './viewer.js?b1798895699';
+import { MICRO, partsOf } from './micro.js?b1798895699';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -14,7 +14,6 @@ const Q = new URL(import.meta.url).search; // same stamp on every file, so an up
 // says plainly what went wrong instead of waiting forever
 const fail = t => { $('loadT').textContent = t; $('loadB').parentElement.hidden = true; $('load').style.cssText = 'inset:0;display:grid;place-content:center;font-size:17px;max-width:340px;margin:auto'; ['rail', 'peel', 'sys', 'tabs'].forEach(i => { $(i).style.display = 'none'; }); throw Error(t); };
 if ($('toClaro')) $('toClaro').onclick = () => { if (parent !== window) parent.postMessage('claro:close-body', location.origin); else location.href = '../'; };
-{ const g = document.createElement('canvas').getContext('webgl2'); if (!g) fail('This browser cannot show 3D right now. Turn on hardware acceleration, or open this page in an up to date Chrome, Safari or Edge.'); g.getExtension('WEBGL_lose_context')?.loseContext(); }
 $('loadT').textContent = 'Opening the atlas';
 const atlas = await fetch('atlas.json' + Q).then(r => r.ok ? r.json() : Promise.reject()).catch(() => fail('The body could not be loaded. Check your connection, then open it again.'));
 const P = atlas.parts, G = atlas.groups, LM = atlas.landmarks;
@@ -48,7 +47,7 @@ const OFFBY = new Set(['lymph', 'serous', 'liverseg', 'attach']);
 const fresh = () => ({ peel: [2, 2], split: false, lay: {}, hid: [], iso: null, reg: '', cond: '', csd: 'l', sys: '' });
 let S = { ...fresh(), peel: [2, 8], split: true };
 let sel = [], flags = new Map(), undo = [], detail = store.get('detail', false), drape = store.get('drape', true), tab = '', labels = false, lmFor = -1, quiz = null, marks = [];
-const V = createViewer($('gl'), P);
+let V; try { V = createViewer($('gl'), P, m => { try { fail('The 3D view stopped: ' + m + '. Close it and open it again.'); } catch {} }); } catch (e) { fail('This browser cannot show 3D right now. Turn on hardware acceleration, or open this page in an up to date Chrome, Safari or Edge.'); }
 const push = () => { undo.push(JSON.stringify(S)); if (undo.length > 60) undo.shift(); };
 const change = f => { push(); f(S); apply(); };
 

@@ -1,18 +1,20 @@
 // 3D stage. Every layer is one merged mesh; each vertex carries its structure id and a small
 // state texture says whether that structure is solid, see-through, hidden or highlighted.
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import * as THREE from './lib/three.module.min.js';
+import { OrbitControls } from './lib/OrbitControls.js';
+import { GLTFLoader } from './lib/GLTFLoader.js';
+import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 
-import { buildScene, moveFlows } from './micro.js';
+import { buildScene, moveFlows } from './micro.js?b1798895699';
 
 const TW = 128;
 export const FLAG = { none: 0, sel: 1, right: 3, wrong: 4 };
 
-export function createViewer(canvas, parts) {
+export function createViewer(canvas, parts, trouble = () => {}) {
   const count = parts.length * 2, TH = Math.ceil(count / TW);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  canvas.addEventListener('webglcontextlost', () => trouble('the phone ran out of graphics memory'));
+  renderer.debug.onShaderError = (gl, prog, vs, fs) => { const m = (gl.getShaderInfoLog(vs) || gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(prog) || 'graphics error').slice(0, 160); console.error(m); trouble(m); };
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .02, 12);
   cam.position.set(0, .95, 4.2);
   const ctl = new OrbitControls(cam, canvas);

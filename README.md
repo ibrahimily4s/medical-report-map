@@ -32,7 +32,7 @@ Three.js (MIT), PDF.js (Apache 2.0), ONNX Runtime Web (MIT), PaddleOCR PP-OCRv6 
 
 ## Explore the body
 
-`anatomy/` is the 3D atlas. `explore.js` opens it over the page in a frame from this same site, so an open report is not lost. It loads nothing from other sites and never sees the report. When anything in `anatomy/` changes, change the `b...` stamp everywhere in `anatomy/index.html`. Quiz choices, missed questions and saved views are kept in the visitor's browser.
+`anatomy/` is the 3D atlas. `explore.js` opens it over the page in a frame from this same site, so an open report is not lost. It loads nothing from other sites and never sees the report. When anything in `anatomy/` changes, change the `b...` stamp in `anatomy/index.html`, `app.js`, `viewer.js` and `micro.js`. Quiz choices, missed questions and saved views are kept in the visitor's browser.
 
 Model: BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 Japan, mixed and modified by Z-Anatomy (https://www.z-anatomy.com), then simplified and recolored here. The model files in `anatomy/models` and `anatomy/atlas.json` are shared under the same license: keep this credit and share changes alike. Reference text in `anatomy/info` is adapted from Wikipedia (CC BY-SA). Bronchioles, air sacs, heart wiring and the microscopic views are illustrations made for Claro. No clinician has reviewed this content yet.
 

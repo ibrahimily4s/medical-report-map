@@ -1,7 +1,7 @@
 // The microscopic level: small teaching models built in code from simple shapes.
 // They are illustrations of arrangement, not scans, and are not to scale with one another.
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import * as THREE from './lib/three.module.min.js';
+import { mergeGeometries } from './lib/BufferGeometryUtils.js';
 
 const v = (x, y, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI;
 let seed = 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, rr = (a, b) => a + (b - a) * rnd();
