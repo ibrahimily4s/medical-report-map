@@ -1,4 +1,4 @@
-# Medical report map
+# Claro
 
 Live site: https://ibrahimily4s.github.io/medical-report-map/
 

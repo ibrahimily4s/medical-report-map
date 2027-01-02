@@ -68,7 +68,7 @@
     /* Still too long: the small-print lists go past the page, so say so rather than hide it */
     const over = r.y <= F0 + 12; if (over) { r.P = r.P.filter(o => o.y > F0 + 14); r.cut.push('some lines'); }
     if (r.cut.length) r.P.push({ t: 'Did not fit on this page: ' + r.cut.join(', ') + '. See the original report.', x: L, y: F0 + 3, z: 8.5, b: 1, c: red });
-    r.P.push({ x: L, y: F0 - 6, w: W, h: .8, c: line }); ['Read from the patient\'s own copy by Report map. Check every number against the original report before using it.', 'High and low use the range printed by the lab. "General" means an adult range from the ABIM list. No clinician has reviewed this app.'].forEach((t, i) => r.P.push({ t, x: L, y: F0 - 18 - i * 11, z: 8, b: 0, c: soft }));
+    r.P.push({ x: L, y: F0 - 6, w: W, h: .8, c: line }); ['Read from the patient\'s own copy by Claro. Check every number against the original report before using it.', 'High and low use the range printed by the lab. "General" means an adult range from the ABIM list. No clinician has reviewed this app.'].forEach((t, i) => r.P.push({ t, x: L, y: F0 - 18 - i * 11, z: 8, b: 0, c: soft }));
     return { text: pdfFile(r.P, 'Lab report summary'), cut: r.cut, size: z };
   };
   Object.assign(RX, { compare, pairCheck, doctorPdf });
