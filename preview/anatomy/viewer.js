@@ -5,7 +5,7 @@ import { OrbitControls } from './lib/OrbitControls.js';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 
-import { buildScene, moveFlows } from './micro.js?b1798898936';
+import { buildScene, moveFlows } from './micro.js?b1798899192';
 
 const TW = 128;
 export const FLAG = { none: 0, sel: 1, right: 3, wrong: 4 };
