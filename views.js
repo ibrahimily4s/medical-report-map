@@ -79,5 +79,5 @@ const Views = A => {
     W.innerHTML = '<h2>' + (w ? (w === 1 ? 'One result has' : w + ' results have') + ' moved further out' : b ? (b === 1 ? 'One result has' : b + ' results have') + ' moved closer to usual' : 'Nothing has moved much') + ' since ' + A.day(since).replace(/ \d+,/, '') + '</h2><p class="s" style="margin-top:6px">The green band is the usual range. The big dot is this report.</p>' + top.map(x => '<div class="tn1"><div><h3>' + E(x.o.name) + '</h3><span class="' + (x.z.dir === 'worse' && x.z.real !== false ? 'w' : x.z.dir === 'better' && x.z.real !== false ? 'g' : '') + '">' + num(x) + '</span></div>' + A.trend(x.o, x.H) + (x.z.real === false ? '<p class="s">A change this small can be normal day to day variation.</p>' : '') + '</div>').join('');
     return true;
   };
-  return { build, pick, organs, paper, time, nm, get n() { return C.length; }, draw() { build(); organs(); pick(); $('goStory').hidden = !C.length; $('goStory').lastChild.textContent = C.length > 1 ? 'Show me one by one' : 'Explain it to me'; } };
+  return { cards: () => { if (!C.length) build(); return C; }, build, pick, organs, paper, time, nm, get n() { return C.length; }, draw() { build(); organs(); pick(); $('goStory').hidden = !C.length; $('goStory').lastChild.textContent = C.length > 1 ? 'Show me one by one' : 'Explain it to me'; } };
 };

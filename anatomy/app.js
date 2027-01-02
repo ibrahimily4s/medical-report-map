@@ -12,8 +12,7 @@ const norm = s => low(s).replace(/oesoph/g, 'esoph').replace(/coeliac/g, 'celiac
 // ---------- atlas ----------
 const Q = new URL(import.meta.url).search; // same stamp on every file, so an update never mixes old and new
 // says plainly what went wrong instead of waiting forever
-const fail = t => { $('loadT').textContent = t; $('loadB').parentElement.hidden = true; $('load').style.cssText = 'inset:0;display:grid;place-content:center;font-size:17px;max-width:340px;margin:auto'; ['rail', 'peel', 'sys', 'tabs'].forEach(i => { $(i).style.display = 'none'; }); throw Error(t); };
-if ($('toClaro')) $('toClaro').onclick = () => { if (parent !== window) parent.postMessage('claro:close-body', location.origin); else location.href = '../'; };
+const fail = t => { $('loadT').textContent = t; $('loadB').parentElement.hidden = true; $('load').style.cssText = 'inset:0;display:grid;place-content:center;font-size:17px;max-width:340px;margin:auto'; ['bFind', 'bView'].forEach(i => { $(i).style.display = 'none'; }); if (parent !== window) parent.postMessage({ claro: 'fail' }, location.origin); throw Error(t); };
 $('loadT').textContent = 'Opening the atlas';
 const atlas = await fetch('atlas.json' + Q).then(r => r.ok ? r.json() : Promise.reject()).catch(() => fail('The body could not be loaded. Check your connection, then open it again.'));
 const P = atlas.parts, G = atlas.groups, LM = atlas.landmarks;
@@ -45,7 +44,8 @@ const ONESIDE = { arm: 1, hand: 1, leg: 1, foot: 1 };
 const CUT = { skin: 0, fascia: 1, bursa: 5, artery: 6, vein: 6, nerve: 6, heart: 7, resp: 7, digest: 7, urinary: 7, repro: 7, endo: 7, brain: 7, sense: 7, joint: 8, bone: 9 };
 const OFFBY = new Set(['lymph', 'serous', 'liverseg', 'attach']);
 const fresh = () => ({ peel: [2, 2], split: false, lay: {}, hid: [], iso: null, reg: '', cond: '', csd: 'l', sys: '' });
-let S = { ...fresh(), peel: [2, 8], split: true };
+const START = () => ({ ...fresh(), peel: [2, 8], split: true });
+let S = START();
 let sel = [], flags = new Map(), undo = [], detail = store.get('detail', false), drape = store.get('drape', true), tab = '', labels = false, lmFor = -1, quiz = null, marks = [];
 let V; try { V = createViewer($('gl'), P, m => { try { fail('The 3D view stopped: ' + m + '. Close it and open it again.'); } catch {} }); } catch (e) { fail('This browser cannot show 3D right now. Turn on hardware acceleration, or open this page in an up to date Chrome, Safari or Edge.'); }
 const push = () => { undo.push(JSON.stringify(S)); if (undo.length > 60) undo.shift(); };
@@ -93,14 +93,15 @@ function apply() {
   $('peelT').textContent = S.iso || S.sys ? 'Peel, back to full body' : S.split ? 'Right side: ' + low(PEEL[S.peel[1]]) : PEEL[S.peel[0]];
   $('bSplit').setAttribute('aria-pressed', S.split); $('bSplit').textContent = S.split ? 'Whole body' : 'Split body';
   $('bUndo').disabled = !undo.length; $('bUndo').style.opacity = undo.length ? 1 : .45;
-  const c = $('chip'), h = S.hid.length; c.hidden = !(S.iso || h || S.reg) || !!quiz;
+  const c = $('chip'), h = S.hid.length; c.hidden = !(S.iso || h || S.reg || S.sys) || !!quiz;
   const cd = COND.find(x => x.id === S.cond);
-  c.textContent = S.iso ? (cd ? cd.t : S.iso.n ? S.iso.n : `${sel.length && sel.every(k => S.iso.k.includes(k)) ? title(sel) : `Showing ${S.iso.k.length} chosen`}`) + ' \u00d7 Show all' : h ? `${h} hidden \u00d7 Show all` : REG.find(r => r[0] === S.reg)[1] + ' \u00d7 Whole body';
+  c.textContent = S.iso ? (cd ? cd.t : S.iso.n ? S.iso.n : `${sel.length && sel.every(k => S.iso.k.includes(k)) ? title(sel) : `Showing ${S.iso.k.length} chosen`}`) + ' \u00d7' : S.sys ? SYSTEMS.find(y => y[0] === S.sys)[1] + ' \u00d7' : h ? `${h} hidden \u00d7 Show all` : REG.find(r => r[0] === S.reg)[1] + ' \u00d7';
   document.querySelectorAll('#sysC button').forEach(b => b.setAttribute('aria-pressed', b.dataset.y === (S.sys || '') && !S.iso && !mi));
-  card(); deepBar(); if (tab === 'layers') layerStates(); later();
+  card(); deepBar(); tell(); if (tab === 'layers') layerStates(); later();
 }
-const showAll = () => { push(); lmFor = -1; S.iso = null; S.hid = []; S.reg = ''; S.cond = ''; marks = []; flags.clear(); apply(); };
-$('chip').onclick = () => { if (mi) return leaveMicro(); showAll(); if (tab === 'explain' || tab === 'layers') panel(tab); };
+const showAll = () => { if (!S.sys && !S.reg && S.split === false && S.peel[0] === 2) { S = START(); home(); }
+  push(); lmFor = -1; S.iso = null; S.hid = []; S.reg = ''; S.cond = ''; marks = []; flags.clear(); apply(); };
+$('chip').onclick = () => { if (mi) return leaveMicro(); if (!S.iso && S.sys) { S.sys = ''; S.lay = {}; } showAll(); if (!S.reg && !S.sys) { S = START(); apply(); home(); } if (tab === 'explain' || tab === 'layers') panel(tab); };
 
 // ---------- microscopic level ----------
 let mi = null; // { d: scene, i: chosen part or -1 }
@@ -113,33 +114,33 @@ function enterMicro(id, i = -1) {
 function leaveMicro(quiet) { if (!mi) return; mi = null; $('app').classList.remove('mic'); V.leaveMicro(); V.size(); if (tab === 'info') { tab = ''; if (!wide.matches) $('panel').hidden = true; tabsUI(); } if (!quiet) apply(); }
 function pickMicro(i) { mi.i = i === mi.i ? -1 : i; V.glow(mi.i); paintMicro(); if (tab === 'info' && !$('panel').hidden) microPanel(); }
 function paintMicro() {
-  const c = $('chip'); c.hidden = false; c.textContent = mi.d.t + ' \u00d7 Back to body'; $('deep').hidden = true; card(); later();
+  const c = $('chip'); c.hidden = false; c.textContent = mi.d.t + ' \u00d7'; $('deep').hidden = true; card(); later();
 }
 function microPanel() {
   const d = mi.d, ps = partsOf(d), q = ps[mi.i];
   $('panel').innerHTML = (q ? `<h2>${esc(q[0])}</h2><p style="font-size:18px">${esc(q[2])}</p><button class="link" data-mp="-1">About this view</button>` : `<h2>${esc(d.t)}</h2><p class="note">${esc(d.size)}</p><p style="font-size:18px">${esc(d.w)}</p>${detail ? `<h3>In more depth</h3><p>${esc(d.d)}</p>` : ''}${canTalk ? '<button class="btn" id="say">Read aloud</button>' : ''}`)
-    + `<h3>${ps.length} parts</h3>` + ps.map((p, i) => `<div class="lay" style="grid-template-columns:12px minmax(0,1fr)"><i style="background:${p[1]}"></i><button data-mp="${i}" style="${i === mi.i ? 'color:var(--mint);font-weight:700' : ''}">${esc(p[0])}</button></div>`).join('')
+    + `<h3>${ps.length} parts</h3>` + ps.map((p, i) => `<div class="lay" style="grid-template-columns:12px minmax(0,1fr)"><i style="background:${p[1]}"></i><button data-mp="${i}" style="${i === mi.i ? 'font-weight:700' : ''}">${esc(p[0])}</button></div>`).join('')
     + '<p class="note" style="margin-top:12px">A teaching model drawn to show how the parts are arranged. Colors and sizes are simplified, and it is not a scan.</p>';
   $('say') && ($('say').onclick = () => say(d.w));
 }
 const microList = a => '<div class="grid">' + a.map(d => `<button data-sc="${d.id}">${esc(d.t)}</button>`).join('') + '</div>';
 function deepBar() { // shown with a system: what can be magnified
   const el = $('deep'), y = S.sys, a = y && !mi ? MICRO.filter(d => d.y.includes(y)) : []; el.hidden = !(a.length || y === 'cardio') || !!sel.length || !!S.iso || !!quiz || pen.on || !!mi || (!$('panel').hidden && !wide.matches); if (el.hidden) return;
-  el.innerHTML = '<p>Zoom deeper</p><div>' + (y === 'cardio' ? '<button data-wire="1">Electrical wiring of the heart</button>' : '') + a.map(d => `<button data-sc="${d.id}">${esc(d.t)}</button>`).join('') + '</div>';
+  el.innerHTML = '<button>Zoom deeper</button>';
 }
-$('deep').onclick = e => { const d = e.target.dataset; if (d.sc) enterMicro(d.sc); if (d.wire) { selName = 'Electrical wiring of the heart'; goTo(P.flatMap((p, i) => WIRE.test(p.n) ? [i * 2] : [])); } };
+$('deep').onclick = e => { if (!e.target.closest('button')) return; const y = S.sys; tab = 'deep'; $('panel').hidden = false; $('panel').innerHTML = '<h2>Zoom deeper</h2><div class="grid">' + (y === 'cardio' ? '<button data-wire="1">Electrical wiring of the heart</button>' : '') + MICRO.filter(d => d.y.includes(y)).map(d => `<button data-sc="${d.id}">${esc(d.t)}</button>`).join('') + '</div>'; tabsUI(); card(); };
 const WIRE = /^(Sinoatrial|Atrioventricular (node|bundle)|Internodal|Bachmann|(Right|Left) bundle branch|Purkinje)/;
 
 // ---------- one body system at a time ----------
-$('sysC').innerHTML = [...SYSTEMS.slice(0, 1), ['micro', 'Microscopic'], ...SYSTEMS.slice(1)].map(y => `<button data-y="${y[0]}">${y[1]}</button>`).join('');
+$('sysC').innerHTML = SYSTEMS.map(y => `<button data-y="${y[0]}">${y[1]}</button>`).join('');
 $('sysC').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; if (quiz) endQuiz(0, 1); if (pen.on) pen.set(false); leaveMicro(1);
   if (b.dataset.y === 'micro') { if (tab === 'micro' && !$('panel').hidden) return; tab = 'micro'; return panel('micro'); }
   const [id, , on] = SYSTEMS.find(y => y[0] === b.dataset.y); push(); sel = []; lmFor = -1; marks = []; flags.clear(); const reg = S.reg;
   S = { ...fresh(), sys: id, reg }; if (id) { S.peel = [0, 0]; S.lay = Object.fromEntries(LAYERS.map(l => [l[0], on.includes(l[0]) ? 2 : l[0] === 'bone' && id !== 'skin' ? 1 : 0])); }
-  apply(); if (tab === 'explain' || tab === 'layers') panel(tab); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  apply(); 
   const bx = reg ? RBOX[reg] : on.length && !on.some(l => ['skin', 'muscle', 'bone', 'nerve', 'artery', 'lymph'].includes(l)) ? boxOf(P.flatMap((p, i) => on.includes(p.L) ? (p.m ? [i * 2, i * 2 + 1] : [i * 2]) : [])) : RBOX[''];
-  V.flyTo(bx, [.12, .04, 1], 1.05);
+  closeMore(); V.flyTo(bx, [.12, .04, 1], 1.05);
 };
 $('bFind').onclick = () => { leaveMicro(); if (quiz) endQuiz(0, 1); if (pen.on) pen.set(false); fq = ''; tab = 'find'; panel('find'); $('q').focus(); };
 // a searched part is shown solid and close up, with the rest faded so nothing hides it
@@ -165,20 +166,20 @@ let selName = '';
 function card() {
   const c = $('card');
   if (mi) {
-    const d = mi.d, q = partsOf(d)[mi.i]; c.hidden = !!quiz || pen.on || (tab === 'info' && !$('panel').hidden); if (c.hidden) return;
+    const d = mi.d, q = partsOf(d)[mi.i]; c.hidden = !!quiz || pen.on || !$('panel').hidden || !$('more').hidden; if (c.hidden) return;
     c.innerHTML = `<h2>${esc(q ? q[0] : d.t)}</h2><p class="tx" style="margin-bottom:0">${esc(q ? q[2] : d.w)}</p>${q ? '<button class="x" aria-label="Close">\u00d7</button>' : ''}<div class="acts"><button class="main" data-a="all">All ${partsOf(d).length} parts</button>${q ? '' : `<button data-a="lab">${labels ? 'Hide labels' : 'Show labels'}</button>`}<button data-a="back">Back to body</button></div>`;
     c.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('x')) return pickMicro(-1); ({ all: () => { tab = 'info'; $('panel').hidden = false; tabsUI(); card(); microPanel(); }, back: () => leaveMicro(), lab: () => { $('bLabels').click(); card(); } })[b.dataset.a](); }; return;
   }
-  c.hidden = !sel.length || !!quiz || pen.on; if (c.hidden) return;
+  c.hidden = !sel.length || !!quiz || pen.on || !$('panel').hidden || !$('more').hidden; if (c.hidden) return;
   const p = P[sel[0] >> 1], one = new Set(sel.map(k => P[k >> 1].n)).size === 1, pair = one && keysOf(p.n).length > 1 && p.L !== 'attach', t = sel.length > 1 ? 'b' : sideOf(sel[0]);
   c.innerHTML = `<h2>${esc(p.L === 'attach' ? p.n + (p.k === 'o' ? ': origin' : ': insertion') : title(sel))}</h2><div class="la">${esc(one ? (p.L === 'attach' ? 'on ' + low(p.bone) : p.la || LN[p.L]) : sel.length + ' structures')}</div><button class="x" aria-label="Close">\u00d7</button>
-  <div class="acts"><button class="main" data-a="more">Read about it</button>${scenesFor(p)[0] && one ? '<button data-a="deep">Zoom deeper</button>' : ''}<button data-a="only">Only this</button><button data-a="fade">Fade the rest</button><button data-a="hide">Hide</button>${pair ? ['l', 'r', 'b'].map(s => `<button data-s="${s}" ${t === s ? 'style="outline:2px solid var(--mint);outline-offset:-2px"' : ''}>${{ l: 'Left', r: 'Right', b: 'Both' }[s]}</button>`).join('') : ''}<button data-a="zoom">Zoom</button></div>`;
+  <div class="acts"><button class="main" data-a="more">Read</button>${scenesFor(p)[0] && one ? '<button data-a="deep">Zoom deeper</button>' : ''}<button class="dots" data-a="dots" aria-label="More actions">\u2022\u2022\u2022</button><button class="ex" data-a="only">Only this</button><button class="ex" data-a="fade">Fade the rest</button><button class="ex" data-a="hide">Hide</button>${pair ? ['l', 'r', 'b'].map(s => `<button class="ex" data-s="${s}" ${t === s ? 'style="outline:2px solid currentColor;outline-offset:-2px"' : ''}>${{ l: 'Left', r: 'Right', b: 'Both' }[s]}</button>`).join('') : ''}<button class="ex" data-a="zoom">Zoom</button></div>`;
   c.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.classList.contains('x')) return select([]);
     if (b.dataset.s) return select(keysOf(p.n, b.dataset.s === 'b' ? '' : b.dataset.s), { show: 1 });
     const ks = [...sel];
-    ({ deep: () => { const a = scenesFor(p); if (a.length === 1) return enterMicro(a[0].id); tab = 'info'; $('panel').hidden = false; tabsUI(); card(); $('panel').innerHTML = `<h2>Zoom deeper</h2><p>Microscopic views related to ${esc(low(p.n))}.</p>` + microList(a); },
+    ({ dots: () => { b.parentNode.classList.add('all'); later(); }, deep: () => { const a = scenesFor(p); if (a.length === 1) return enterMicro(a[0].id); tab = 'info'; $('panel').hidden = false; tabsUI(); card(); $('panel').innerHTML = `<h2>Zoom deeper</h2><p>Microscopic views related to ${esc(low(p.n))}.</p>` + microList(a); },
       more: () => { tab = 'info'; panel('info'); },
       only: () => { change(s => { s.iso = { k: [...ks, ...ks.flatMap(attachKeys)], rest: 0 }; s.cond = ''; marks = []; }); V.flyTo(boxOf(ks), null, 1.3); },
       fade: () => change(s => { s.iso = { k: [...ks, ...ks.flatMap(attachKeys)], rest: 1 }; s.cond = ''; marks = []; }),
@@ -206,7 +207,8 @@ const later = () => { clearTimeout(lt); hideLabels(); lt = setTimeout(drawLabels
 function hideLabels() { if (shown.length) { shown = []; $('labels').textContent = ''; $('leads').textContent = ''; } }
 V.onMove.push(later);
 V.ctl.addEventListener('start', () => pen.wipe());
-const low1 = () => Math.max(...['card', 'deep'].map(i => $(i).hidden ? 0 : $(i).offsetHeight + 12));
+let visitPad = 0, barOn = true; const big = matchMedia('(min-width:760px)');
+const low1 = () => { const sh = big.matches ? 0 : !$('panel').hidden && !page() ? $('panel').offsetHeight : !$('more').hidden ? $('more').offsetHeight : 0; return visitPad || sh || (barOn ? 96 : 20) + Math.max(...['card', 'deep'].map(i => $(i).hidden ? 0 : $(i).offsetHeight + 8)); };
 V.pad = low1;
 function drawLabels() {
   hideLabels(); if (quiz || pen.on || V.flying || !(labels || lmFor >= 0)) return; const nm = k => mi ? partsOf(mi.d)[k]?.[0] : P[k >> 1].n;
@@ -221,15 +223,15 @@ function drawLabels() {
     for (const q of names.values()) { const cx = q.x / q.n, cy = q.y / q.n; let bd = 1e9, bj = 0; for (let j = 0; j < a.length; j++) if (a[j] === q.k) { const d = (j % w - cx) ** 2 + ((j / w | 0) - cy) ** 2; if (d < bd) { bd = d; bj = j; } } L.push({ x: (bj % w + .5) * 3, y: V.h - ((bj / w | 0) + .5) * 3, t: nm(q.k), k: q.k, n: q.n }); }
   }
   L.sort((p, q) => q.n - p.n);
-  const top = $('chip').hidden ? 10 : 56, cardH = low1(), bot = V.h - 24 - cardH, gap = V.w < 600 ? 34 : 30, max = Math.max(1, Math.floor((bot - top) / gap)), cols = [[], []];
-  for (const q of L) { const c = q.x < V.w / 2 ? 0 : 1, lim = c ? Math.max(1, Math.floor((bot - 210) / gap)) : max; if (cols[c].length < lim) cols[c].push(q); else if (!c && cols[1].length < 1) cols[1].push(q); }
+  const top = 76, cardH = low1(), bot = V.h - 30 - cardH - (barOn && $('card').hidden && $('panel').hidden && $('more').hidden ? 50 : 0), gap = V.w < 600 ? 34 : 30, max = Math.max(1, Math.floor((bot - top) / gap)), cols = [[], []];
+  for (const q of L) { const c = q.x < V.w / 2 ? 0 : 1, lim = c ? Math.max(1, Math.floor((bot - 76) / gap)) : max; if (cols[c].length < lim) cols[c].push(q); else if (!c && cols[1].length < 1) cols[1].push(q); }
   let svg = '';
   cols.forEach((c, r) => {
-    const t0 = r ? 212 : top; c.sort((p, q) => p.y - q.y); let y = t0; for (const q of c) { q.ly = Math.max(y, Math.min(q.y - 10, bot)); y = q.ly + gap; }
+    const t0 = top; c.sort((p, q) => p.y - q.y); let y = t0; for (const q of c) { q.ly = Math.max(y, Math.min(q.y - 10, bot)); y = q.ly + gap; }
     for (let j = c.length - 1, lim = bot; j >= 0; j--) { c[j].ly = Math.min(c[j].ly, lim); lim = c[j].ly - gap; }
     for (const q of c) { const b = document.createElement('button'); b.textContent = q.t; b.style.top = q.ly + 'px'; b.style[r ? 'right' : 'left'] = '6px'; if (r) b.className = 'r'; b.onclick = () => q.lm ? landmark(q.lm) : mi ? pickMicro(q.k) : select([q.k]); $('labels').append(b); q.r = r; }
   });
-  for (const q of [...cols[0], ...cols[1]]) { const b = $('labels').children[shown.length], x = q.r ? b.offsetLeft : b.offsetLeft + b.offsetWidth, y = q.ly + b.offsetHeight / 2; svg += `<path d="M${x} ${y}L${q.x} ${q.y}" stroke="#05201f" stroke-opacity=".55" stroke-width="3"/><path d="M${x} ${y}L${q.x} ${q.y}" stroke="#f1f7f4" stroke-width="1.1"/><circle cx="${q.x}" cy="${q.y}" r="2.6" fill="#f1f7f4" stroke="#05201f"/>`; shown.push({ ...q, bx: b.offsetLeft, by: q.ly, bw: b.offsetWidth, x2: x, y2: y }); }
+  for (const q of [...cols[0], ...cols[1]]) { const b = $('labels').children[shown.length], x = q.r ? b.offsetLeft : b.offsetLeft + b.offsetWidth, y = q.ly + b.offsetHeight / 2; svg += `<path class="h" d="M${x} ${y}L${q.x} ${q.y}"/><path class="l" d="M${x} ${y}L${q.x} ${q.y}"/><circle cx="${q.x}" cy="${q.y}" r="2.6"/>`; shown.push({ ...q, bx: b.offsetLeft, by: q.ly, bw: b.offsetWidth, x2: x, y2: y }); }
   $('leads').innerHTML = svg;
 }
 $('bLabels').onclick = () => { labels = !labels; lmFor = -1; $('bLabels').setAttribute('aria-pressed', labels); if (labels) drawLabels(); else hideLabels(); };
@@ -238,8 +240,9 @@ $('bLabels').onclick = () => { labels = !labels; lmFor = -1; $('bLabels').setAtt
 const TURN = [[0, .06, 1], [1, .06, 0], [0, .06, -1], [-1, .06, 0]];
 $('bTurn').onclick = () => { const d = V.dir; let b = 0, m = -9; TURN.forEach((t, i) => { const q = t[0] * d[0] + t[2] * d[2]; if (q > m) { m = q; b = i; } }); V.turn(TURN[(b + 1) % 4]); };
 $('bUndo').onclick = () => { if (mi) return leaveMicro(); if (!undo.length) return; S = JSON.parse(undo.pop()); if (!S.cond) marks = []; else marks = condMarks(COND.find(c => c.id === S.cond), S.csd); apply(); };
-$('bReset').onclick = () => { if (mi) { mi.i = -1; V.enterMicro(mi.d); paintMicro(); return V.fitMicro(); } push(); S = fresh(); sel = []; lmFor = -1; marks = []; flags.clear(); T.clip = ''; T.exp = 0; tools(); apply(); home(); if (tab === 'tools' || tab === 'layers' || tab === 'explain') panel(tab); };
-const home = () => V.flyTo(RBOX[S.reg], [.12, .04, 1], 1.02);
+$('bReset').onclick = () => { if (mi) { mi.i = -1; V.enterMicro(mi.d); paintMicro(); return V.fitMicro(); } push(); S = START(); sel = []; lmFor = -1; marks = []; flags.clear(); T.clip = ''; T.exp = 0; tools(); apply(); home(); if (tab === 'tools' || tab === 'layers' || tab === 'explain') panel(tab); };
+const HOME = [[-.3, .36, -.1], [.3, 1.93, .1]]; // leaves room for the name above
+const home = () => (near = false, far = 0, setTimeout(tell), 0) || S.reg ? V.flyTo(RBOX[S.reg], [.12, .04, 1], 1.02) : V.flyTo(HOME, [.2, .03, 1], .92);
 $('peelR').onpointerdown = push;
 $('peelR').oninput = e => { const v = +e.target.value; if (S.split) S.peel[1] = v; else S.peel = [v, v]; S.iso = null; S.cond = ''; S.lay = {}; S.sys = ''; marks = []; apply(); };
 $('bSplit').onclick = () => change(s => { s.split = !s.split; if (s.sys) { s.sys = ''; s.lay = {}; } s.iso = null; s.cond = ''; marks = []; if (s.split) s.peel = [Math.min(s.peel[0], 2), Math.max(s.peel[1], 7)]; else s.peel[1] = s.peel[0]; });
@@ -259,8 +262,8 @@ const pen = (() => {
   c.onpointermove = e => { if (cur) { cur.p.push(at(e)); paint(); } };
   c.onpointerup = c.onpointercancel = () => { cur = null; };
   o.wipe = () => { if (st.length && !o.on) { st = []; paint(); } };
-  o.set = on => { o.on = on; c.classList.toggle('on', on); $('penbar').hidden = !on; $('rail').hidden = on; hideLabels(); if (on) { V.stopFly(); fit(); bar(); } card(); later(); };
-  const bar = () => { $('penbar').innerHTML = ['#ffe14d', '#ff5148', '#5df2cf', '#ffffff'].map(q => `<button class="c" data-c="${q}" style="background:${q}" aria-pressed="${q === col}" aria-label="Pen color"></button>`).join('') + '<button data-p="u">Undo</button><button data-p="c">Clear</button>' + (dl ? '<button class="btn" data-p="s">Save</button>' : '') + '<button class="btn main" data-p="d">Done</button>'; };
+  o.set = on => { o.on = on; c.classList.toggle('on', on); $('app').classList.toggle('pen', on); if (on) closeMore(); setTimeout(tell); $('penbar').hidden = !on;  hideLabels(); if (on) { V.stopFly(); fit(); bar(); } card(); later(); };
+  const bar = () => { $('penbar').innerHTML = ['#ffe14d', '#ff5148', '#12b886', mi ? '#ffffff' : '#0b0b0d'].map(q => `<button class="c" data-c="${q}" style="background:${q}" aria-pressed="${q === col}" aria-label="Pen color"></button>`).join('') + '<button data-p="u">Undo</button><button data-p="c">Clear</button>' + (dl ? '<button class="btn" data-p="s">Save</button>' : '') + '<button class="btn main" data-p="d">Done</button>'; };
   $('penbar').onclick = e => { const d = e.target.dataset; if (d.c) { col = d.c; bar(); } if (d.p === 'u') st.pop(); if (d.p === 'c') st = []; paint(); if (d.p === 's') savePic(); if (d.p === 'd') o.set(false); };
   const ro2 = new ResizeObserver(() => { if (V.w) fit(); }); ro2.observe($('stage'));
   return o;
@@ -274,13 +277,13 @@ const about = () => { if (mi) { const q = partsOf(mi.d)[mi.i]; return q ? [q[0],
 const savePic = () => picture().toBlob(async b => { try { await dl.save({ filename: low(about()[0]).replace(/[^a-z0-9]+/g, '-') + '.png', data: b }); } catch {} }, 'image/png');
 function picture() { // current view with labels, drawing and explanation
   const k = 2, w = V.w * k, [t, d] = about(), c = document.createElement('canvas'), x = c.getContext('2d'), lines = [];
-  c.width = w; x.font = `${16 * k}px "Hanken Grotesk",sans-serif`; let l = ''; for (const q of d.split(' ')) { if (x.measureText(l + q).width > w - 40 * k) { lines.push(l); l = ''; } l += q + ' '; } if (l.trim()) lines.push(l);
+  c.width = w; x.font = `${16 * k}px -apple-system,Inter,sans-serif`; let l = ''; for (const q of d.split(' ')) { if (x.measureText(l + q).width > w - 40 * k) { lines.push(l); l = ''; } l += q + ' '; } if (l.trim()) lines.push(l);
   const foot = (64 + lines.length * 22 + 22) * k; c.height = V.h * k + foot;
-  x.fillStyle = '#114445'; x.fillRect(0, 0, w, c.height); V.render(); x.drawImage($('gl'), 0, 0, w, V.h * k); pen.draw(x, w, V.h * k);
-  for (const q of shown) { x.strokeStyle = '#f1f7f4'; x.lineWidth = k; x.beginPath(); x.moveTo(q.x2 * k, q.y2 * k); x.lineTo(q.x * k, q.y * k); x.stroke(); x.fillStyle = '#f1f7f4'; x.font = `italic ${13 * k}px Georgia,serif`; x.textAlign = q.r ? 'right' : 'left'; x.fillText(q.t, (q.r ? q.bx + q.bw - 4 : q.bx + 4) * k, (q.y2 + 4) * k, V.w * .46 * k); }
-  x.textAlign = 'left'; x.fillStyle = '#082627'; x.fillRect(0, V.h * k, w, foot); x.fillStyle = '#f1f7f4'; x.font = `600 ${22 * k}px Georgia,serif`; x.fillText(t, 20 * k, V.h * k + 36 * k);
-  x.font = `${16 * k}px "Hanken Grotesk",sans-serif`; lines.forEach((q, i) => x.fillText(q, 20 * k, V.h * k + (64 + i * 22) * k));
-  x.fillStyle = '#a9c8c3'; x.font = `${10 * k}px "Hanken Grotesk",sans-serif`; x.fillText('For education. Model: BodyParts3D and Z-Anatomy, CC BY-SA.', 20 * k, c.height - 10 * k); return c;
+  const dark = !!mi, INK = dark ? '#fff' : '#0b0b0d'; x.fillStyle = dark ? '#000' : '#fff'; x.fillRect(0, 0, w, c.height); V.render(); x.drawImage($('gl'), 0, 0, w, V.h * k); pen.draw(x, w, V.h * k);
+  for (const q of shown) { x.strokeStyle = INK; x.lineWidth = k; x.beginPath(); x.moveTo(q.x2 * k, q.y2 * k); x.lineTo(q.x * k, q.y * k); x.stroke(); x.fillStyle = INK; x.font = `${13 * k}px -apple-system,Inter,sans-serif`; x.textAlign = q.r ? 'right' : 'left'; x.fillText(q.t, (q.r ? q.bx + q.bw - 4 : q.bx + 4) * k, (q.y2 + 4) * k, V.w * .46 * k); }
+  x.textAlign = 'left'; x.fillStyle = dark ? '#161618' : '#f4f4f6'; x.fillRect(0, V.h * k, w, foot); x.fillStyle = INK; x.font = `600 ${22 * k}px -apple-system,Inter,sans-serif`; x.fillText(t, 20 * k, V.h * k + 36 * k);
+  x.font = `${16 * k}px -apple-system,Inter,sans-serif`; lines.forEach((q, i) => x.fillText(q, 20 * k, V.h * k + (64 + i * 22) * k));
+  x.fillStyle = dark ? '#b9b9c2' : '#5c5c66'; x.font = `${10 * k}px -apple-system,Inter,sans-serif`; x.fillText('For education. Model: BodyParts3D and Z-Anatomy, CC BY-SA.', 20 * k, c.height - 10 * k); return c;
 }
 
 // ---------- written information ----------
@@ -358,6 +361,8 @@ function findPanel() {
 const groupKeys = g => GI.get(+g).flatMap(i => P[i].m ? [i * 2, i * 2 + 1] : [i * 2]);
 $('panel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.wire) { selName = 'Electrical wiring of the heart'; return goTo(P.flatMap((p, i) => WIRE.test(p.n) ? [i * 2] : [])); }
+  if (d.learn) { return openPanel(d.learn); }
   if (d.mp) return pickMicro(+d.mp);
   if (d.sc) return enterMicro(d.sc, +(d.pi ?? -1));
   if (d.add) { const ks = d.g != null ? groupKeys(d.g) : keysOf(d.add); change(s => { if (!s.iso || s.cond) s.iso = { k: [], rest: 0 }; s.cond = ''; marks = []; s.iso.k = [...new Set([...s.iso.k, ...ks])]; s.iso.n = ''; s.hid = s.hid.filter(h => !ks.includes(h)); }); V.flyTo(boxOf(S.iso.k), null, 1.2); b.textContent = '\u2713'; return; }
@@ -370,7 +375,7 @@ $('panel').addEventListener('click', e => {
 
 // ---------- layers ----------
 function layersPanel() {
-  $('panel').innerHTML = `<div class="chips">${REG.map(r => `<button data-r="${r[0]}" aria-pressed="${S.reg === r[0]}">${r[1]}</button>`).join('')}</div><div id="ls">${LAYERS.map(l => `<div class="lay"><i style="background:${l[2]}"></i><button data-open="${l[0]}">${esc(l[1])}</button><div class="seg" role="group" aria-label="${esc(l[1])}">${[['0', 'Off'], ['1', 'Ghost'], ['2', 'On']].map(x => `<button data-k="${l[0]}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn" id="dr" aria-pressed="${drape}">Privacy drape: ${drape ? 'on' : 'off'}</button></div><p class="note" style="margin-top:6px">On keeps the body covered and the reproductive organs hidden until you turn that layer on.</p>`;
+  $('panel').innerHTML = `<h2>Layers</h2><div class="chips">${REG.map(r => `<button data-r="${r[0]}" aria-pressed="${S.reg === r[0]}">${r[1]}</button>`).join('')}</div><div id="ls">${LAYERS.map(l => `<div class="lay"><i style="background:${l[2]}"></i><button data-open="${l[0]}">${esc(l[1])}</button><div class="seg" role="group" aria-label="${esc(l[1])}">${[['0', 'Off'], ['1', 'Ghost'], ['2', 'On']].map(x => `<button data-k="${l[0]}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn" id="dr" aria-pressed="${drape}">Privacy drape: ${drape ? 'on' : 'off'}</button></div><p class="note" style="margin-top:6px">On keeps the body covered and the reproductive organs hidden until you turn that layer on.</p>`;
   $('dr').onclick = () => { drape = !drape; store.set('drape', drape); apply(); const y = $('panel').scrollTop; layersPanel(); $('panel').scrollTop = y; };
   $('panel').querySelectorAll('[data-r]').forEach(b => { b.onclick = () => { change(s => { s.reg = b.dataset.r; s.iso = null; s.cond = ''; marks = []; }); home(); layersPanel(); }; });
   $('panel').querySelectorAll('[data-k]').forEach(b => { b.onclick = () => change(s => { s.iso = null; s.cond = ''; marks = []; s.lay[b.dataset.k] = +b.dataset.v; }); });
@@ -398,10 +403,10 @@ function condition(id, sd = S.csd || 'l') {
   flags.clear(); f.forEach(k => flags.set(k, FLAG.sel)); apply(); V.pulse(4500);
   const m = sd === 'r' && !c.mid ? -1 : 1; V.flyTo(boxOf(sideKeys(c.z, c, sd)), [c.v[0] * m, c.v[1], c.v[2]], c.grow || 1.15, 900);
   const paired = !c.mid && c.id !== 'disc' ? 1 : c.id === 'disc';
-  $('panel').hidden = false; $('panel').innerHTML = `<button class="link" id="bk">All conditions</button><h2>${esc(c.t)}</h2>${paired ? `<div class="seg" role="group" aria-label="Side"><button data-sd="l" aria-pressed="${sd === 'l'}">Left side</button><button data-sd="r" aria-pressed="${sd === 'r'}">Right side</button></div>` : ''}
+  tab = 'explain'; $('panel').hidden = false; $('panel').innerHTML = `<button class="link" id="bk">All conditions</button><h2>${esc(c.t)}</h2>${paired ? `<div class="seg" role="group" aria-label="Side"><button data-sd="l" aria-pressed="${sd === 'l'}">Left side</button><button data-sd="r" aria-pressed="${sd === 'r'}">Right side</button></div>` : ''}
   <h3>What is happening</h3><p style="font-size:18px">${esc(c.w)}</p><h3>What it can feel like</h3><p>${esc(c.s)}</p><h3>What usually helps</h3><p>${esc(c.r)}</p>${c.u ? `<div class="urgent"><b>Get help fast</b>${esc(c.u)}</div>` : ''}
   ${detail ? `<h3>Clinical note</h3><p>${esc(c.d)}</p>` : ''}<h3>Structures in this view</h3><div class="chips" style="flex-wrap:wrap">${[...c.f, ...c.c].map(n => `<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>${canTalk ? '<button class="btn" id="say">Read aloud</button>' : ''}<p class="note" style="margin-top:12px">General education, not a diagnosis. Not yet reviewed by a clinician. The glow and colored markers are illustrations, not a scan of this patient.</p>`;
-  $('panel').scrollTop = 0; $('bk').onclick = () => { S.cond = ''; speechSynthesis?.cancel?.(); showAll(); panel('explain'); };
+  $('panel').scrollTop = 0; tabsUI(); $('bk').onclick = () => { S.cond = ''; speechSynthesis?.cancel?.(); showAll(); panel('explain'); };
   $('panel').querySelectorAll('[data-sd]').forEach(b => { b.onclick = () => condition(id, b.dataset.sd); }); $('say') && ($('say').onclick = () => say([c.w, c.s, c.r].join(' ')));
 }
 function explainPanel() {
@@ -441,8 +446,8 @@ function ask() {
   drawAsk(z.kind === 'name' ? 'What is the glowing structure?' : 'Find: ' + n, z.kind === 'find' ? 'Turn and zoom, then tap it. Either side counts.' : '', o);
 }
 function drawAsk(t, s, o, next) {
+  $('app').classList.add('quiz'); tell();
   const z = quiz, a = $('ask'); a.hidden = false; a.innerHTML = `<div class="row" style="justify-content:space-between"><span class="note" style="color:var(--soft);font-size:14px">${z.i + 1} of ${z.q.length}, ${z.ok} right</span><button data-x="1" style="min-height:36px;font-size:14px">End quiz</button></div><b>${esc(t)}</b>${s ? `<p>${esc(s)}</p>` : ''}${o || ''}${next ? '<div class="row" style="margin-top:8px"><button class="btn main" data-nx="1">Next</button><button class="btn" data-rd="1">Read about it</button></div>' : z.kind === 'find' ? '<button class="btn" data-sh="1" style="margin-top:6px">Show me</button>' : ''}`;
-  $('rail').style.visibility = 'hidden';
   a.onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.x) return endQuiz(1); if (d.nx) return step(); if (d.sh) return mark(false, 'Here it is: ' + z.n); if (d.rd) { const k = z.k; endQuiz(0, 1); select([k], { fly: 1 }); tab = 'info'; return panel('info'); } if (d.i != null && !z.done) { const ok = z.opts[d.i] === z.n; mark(ok, ok ? 'Correct' : 'Not quite', ''); } };
 }
 function mark(ok, t) {
@@ -456,17 +461,17 @@ function quizTap(k) {
 }
 const step = () => { quiz.i++; quiz.i < quiz.q.length ? ask() : endQuiz(1); };
 function endQuiz(showScore, quiet) {
-  const z = quiz; quiz = null; $('ask').hidden = true; $('rail').style.visibility = ''; flags.clear(); S = JSON.parse(z.before); if (S.cond) { S.cond = ''; S.iso = null; } apply(); if (quiet) return; home(); tab = 'quiz'; panel('quiz');
+  const z = quiz; quiz = null; $('app').classList.remove('quiz'); $('ask').hidden = true; flags.clear(); S = JSON.parse(z.before); if (S.cond) { S.cond = ''; S.iso = null; } apply(); if (quiet) return; home(); tab = 'quiz'; panel('quiz');
   const n = z.i + (z.done ? 1 : 0); if (showScore && n) $('panel').insertAdjacentHTML('afterbegin', `<div style="padding-top:10px"><span class="score">${z.ok} of ${n}</span><p>${z.miss.length ? 'To review: ' + esc(z.miss.join(', ')) + '.' : 'Nothing missed.'}</p></div>`);
 }
 
 // ---------- tools panel ----------
 function toolsPanel() {
   const sv = store.get('views', []);
-  $('panel').innerHTML = `<h3>Cut through the body</h3><div class="seg wide" role="group" aria-label="Cut direction"><button data-ax="" aria-pressed="${!T.clip}">None</button>${[['level', 'Level'], ['front', 'Front'], ['side', 'Side']].map(a => `<button data-ax="${a[0]}" aria-pressed="${T.clip === a[0]}">${a[1]}</button>`).join('')}</div>${T.clip ? `<p class="note" style="margin:6px 0 0">${AX[T.clip][0]}</p><input id="cutR" type="range" min="0" max="1" step=".002" value="${T.at}" aria-label="Cut position"><button class="btn" id="cutF">Show the other half</button>` : ''}
+  $('panel').innerHTML = `<h2>Tools</h2><h3>Cut through the body</h3><div class="seg wide" role="group" aria-label="Cut direction"><button data-ax="" aria-pressed="${!T.clip}">None</button>${[['level', 'Level'], ['front', 'Front'], ['side', 'Side']].map(a => `<button data-ax="${a[0]}" aria-pressed="${T.clip === a[0]}">${a[1]}</button>`).join('')}</div>${T.clip ? `<p class="note" style="margin:6px 0 0">${AX[T.clip][0]}</p><input id="cutR" type="range" min="0" max="1" step=".002" value="${T.at}" aria-label="Cut position"><button class="btn" id="cutF">Show the other half</button>` : ''}
   <h3><label for="expR">Pull the parts apart</label></h3><input id="expR" type="range" min="0" max="1" step=".01" value="${T.exp}">
   <h3>Draw and save</h3><div class="row"><button class="btn main" id="tPen">Draw on the picture</button>${dl ? '<button class="btn" id="tPic">Save picture</button>' : ''}</div><p class="note" style="margin-top:8px">${dl ? 'Saved pictures include the labels and the explanation. To include a drawing, tap Save while drawing.' : 'To keep a drawing, take a screenshot.'}</p>
-  <h3>Saved views</h3><div class="row"><input id="vn" placeholder="Name this view" aria-label="View name" style="flex:1;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--dark);padding:0 12px"><button class="btn" id="vs">Save view</button></div>${sv.map((v, i) => `<div class="it"><button data-v="${i}">${esc(v.n)}</button><button class="add" data-d="${i}" aria-label="Delete ${esc(v.n)}">\u00d7</button></div>`).join('')}<p class="note" style="margin-top:8px">Views stay in this browser only.</p>
+  <h3>Saved views</h3><div class="row"><input id="vn" placeholder="Name this view" aria-label="View name" style="flex:1;height:44px;border-radius:10px;border:0;background:var(--fill);padding:0 12px"><button class="btn" id="vs">Save view</button></div>${sv.map((v, i) => `<div class="it"><button data-v="${i}">${esc(v.n)}</button><button class="add" data-d="${i}" aria-label="Delete ${esc(v.n)}">\u00d7</button></div>`).join('')}<p class="note" style="margin-top:8px">Views stay in this browser only.</p>
   <h3>About this atlas</h3><p>${byName.size.toLocaleString()} named structures and ${LM.length} bone and organ landmarks on an adult male body. The female reproductive organs are shown as a separate illustrated model. Bronchioles, air sacs, the heart wiring and all microscopic views are illustrations drawn to teach, not scans. Some small structures, such as wisdom teeth and the ileum as a separate part, are not modeled.</p><p class="note">Model: BodyParts3D, \u00a9 The Database Center for Life Science, CC BY-SA 2.1 Japan, mixed and modified by <a href="https://www.z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a>, then simplified and recolored here. Shared under the same license. Education only, and not yet reviewed by a clinician. It does not replace clinical judgment or imaging.</p>`;
   const el = $('panel');
   el.querySelectorAll('[data-ax]').forEach(b => { b.onclick = () => { T.clip = b.dataset.ax; if (T.clip) { const [, n, a, z] = AX[T.clip], i = n.indexOf(1), c = sel.length ? boxOf(sel) : null, v = c ? (c[0][i] + c[1][i]) / 2 : V.view().t[i]; T.at = Math.max(.02, Math.min(.98, (v - a) / (z - a))); } tools(); apply(); toolsPanel(); if (T.clip) V.flyTo(sel.length ? boxOf(sel) : RBOX[S.reg], { level: [.2, 1.1, 1], front: [.35, .15, 1], side: [1, .15, .35] }[T.clip].map((x, i) => T.flip ? -x : x), sel.length ? 2.5 : 1.02); }; });
@@ -485,23 +490,44 @@ function microTab() {
 }
 
 // ---------- shell ----------
-function tabsUI() { $('app').classList.toggle('open', !$('panel').hidden); $('app').dataset.tab = tab; deepBar(); document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tab && !$('panel').hidden)); }
-function panel(t) { $('panel').hidden = !t; $('panel').scrollTop = 0; ({ layers: layersPanel, find: findPanel, explain: explainPanel, quiz: quizPanel, tools: toolsPanel, info: infoPanel, micro: microTab })[t]?.(); tabsUI(); }
-const wide = matchMedia('(min-width:860px)');
-$('tabs').onclick = e => { const t = e.target.dataset.t; if (!t) return; if (t !== 'tools') leaveMicro(); if (quiz) endQuiz(0, 1); if (pen.on) pen.set(false); if (tab === t && !$('panel').hidden && !wide.matches) { tab = ''; $('panel').hidden = true; tabsUI(); return; } tab = t; panel(t); };
+function tabsUI() { $('app').classList.toggle('open', !$('panel').hidden); $('app').dataset.tab = tab; $('app').classList.toggle('page', page()); deepBar(); card(); placeX(); tell(); }
+const wide = { matches: false }; // the sheet floats over the stage at every size
+const page = () => !$('panel').hidden && !mi && (tab === 'learn' || (!S.cond && ['micro', 'quiz', 'explain'].includes(tab))); // full pages keep the bar
+const placeX = () => { const h = $('panel').hidden ? 0 : $('panel').offsetHeight, m = $('more').hidden ? 0 : $('more').offsetHeight, b = big.matches ? 110 : 0; $('panelX').style.bottom = page() ? '' : h + b - 58 + 'px'; $('moreX').style.bottom = m + b - 58 + 'px'; };
+const ro3 = new ResizeObserver(() => { placeX(); later(); }); ro3.observe($('panel')); ro3.observe($('more'));
+function panel(t) { closeMore(); $('panel').hidden = !t; $('panel').scrollTop = 0; ({ layers: layersPanel, find: findPanel, explain: explainPanel, quiz: quizPanel, tools: toolsPanel, info: infoPanel, micro: microTab, learn: learnPanel })[t]?.(); tabsUI(); }
+const openPanel = t => { tab = t; panel(t); };
+const closePanel = () => { const back = ['quiz', 'explain', 'micro'].includes(tab) && !S.cond && !mi; if (back) return openPanel('learn'); tab = ''; $('panel').hidden = true; tabsUI(); later(); };
+$('panelX').onclick = closePanel;
+function closeMore() { if ($('more').hidden) return; $('more').hidden = $('moreX').hidden = true; $('app').classList.remove('more'); card(); tell(); later(); }
+$('bView').onclick = () => { $('more').hidden = $('moreX').hidden = false; $('more').scrollTop = 0; $('app').classList.add('more'); card(); deepBar(); placeX(); tell(); later(); };
+$('moreX').onclick = () => { closeMore(); deepBar(); };
+$('more').onclick = e => { const g = e.target.closest('[data-go]'); if (g) openPanel(g.dataset.go); };
+function learnPanel() {
+  $('panel').innerHTML = `<h1>Learn</h1><button class="big" data-learn="explain" style="background:#ffdcd6"><img src="../art/x-chest.webp" alt="" style="right:-14px;top:6px;width:215px;height:240px"><b>Conditions</b><span>${COND.length} explained on the body</span></button>
+  <button class="big" data-learn="micro" style="background:#0b0b0d;color:#fff"><img src="../art/x-neuron.webp" alt="" style="right:-130px;bottom:-4px;width:360px;height:147px"><b>Microscopic</b><span style="width:96px">From air sac to DNA</span></button>
+  <button class="big" data-learn="quiz" style="background:#dfe6ff"><img src="../art/x-bust.webp" alt="" style="right:-4px;top:12px;width:190px;height:226px"><b>Quiz</b><span>Name it or find it</span></button>`;
+}
+// talks to the page around it: which bar to show, and whether the home view is untouched
+let lastTell = '', near = false, far = 0; // zoomed in by hand: the name steps aside
+const gap0 = () => V.ctl.object.position.distanceTo(V.ctl.target);
+V.ctl.addEventListener('start', () => { far = Math.max(far, gap0()); }); V.ctl.addEventListener('change', () => { if (!far) return; const n = gap0() < far * .85; if (n !== near) { near = n; tell(); } });
+function tell() {
+  barOn = page() || ($('panel').hidden && $('more').hidden && !quiz && !pen.on); $('app').style.setProperty('--bar', barOn ? '104px' : '24px'); $('app').classList.toggle('low', !$('card').hidden || !$('deep').hidden);
+  const m = { claro: 'state', bar: barOn, home: !near && $('panel').hidden && $('more').hidden && !quiz && !pen.on && !mi && !sel.length && $('chip').hidden, dark: !!mi, learn: tab === 'learn', drawing: pen.on }, k = JSON.stringify(m); if (k === lastTell) return; lastTell = k; if (parent !== window) parent.postMessage(m, location.origin);
+}
 const mode = d => { detail = d; store.set('detail', d); $('mSimple').setAttribute('aria-pressed', !d); $('mDetail').setAttribute('aria-pressed', d); if (!$('panel').hidden && ['info', 'explain', 'find'].includes(tab) && (!mi || tab === 'info')) panel(tab); };
 $('mSimple').onclick = () => mode(false); $('mDetail').onclick = () => mode(true); mode(detail);
 addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'Escape') select([]); if (e.key === 'h' && sel.length) $('card').querySelector('[data-a=hide]')?.click(); if (e.key === 'z') $('bUndo').click(); if (e.key === 'l') $('bLabels').click(); });
-if (wide.matches) { tab = 'layers'; panel('layers'); }
 
 // ---------- load the body, outside in, showing each layer as it lands ----------
-apply(); V.size(); V.setView({ p: [.55, 1.0, 4.1], t: [0, .88, 0] }); V.flyTo(RBOX[''], [.12, .04, 1], 1.02, 1400);
+apply(); V.size(); V.setView({ p: [.55, 1.0, 4.1], t: [0, .88, 0] }); V.flyTo(HOME, [.2, .03, 1], .92, 1400);
 const ORDER = ['bone', 'muscle', 'artery', 'vein', 'nerve', 'heart', 'resp', 'digest', 'urinary', 'brain', 'joint', 'endo', 'repro', 'sense', 'bursa', 'skin', 'fascia', 'attach', 'lymph', 'serous', 'liverseg'];
-let got = 0; const TOTAL = atlas.bytes; const bad = [];
+const early = new Set(['bone', 'muscle', 'joint', 'sense']); let got = 0; const TOTAL = atlas.bytes; const bad = [];
 async function load(L) {
   const r = await fetch(`models/${L}.glb${Q}`); if (!r.ok) throw Error(r.status); const rd = r.body.getReader(), cs = []; let n = 0;
   for (;;) { const { done, value } = await rd.read(); if (done) break; cs.push(value); n += value.length; got += value.length; $('loadB').style.width = Math.min(100, got / TOTAL * 100) + '%'; $('loadT').textContent = `Loading ${low(LN[L])}, ${Math.min(100, Math.round(got / TOTAL * 100))}%`; }
-  const b = new Uint8Array(n); let o = 0; for (const c of cs) { b.set(c, o); o += c.length; } await V.addLayer(L, b.buffer);
+  const b = new Uint8Array(n); let o = 0; for (const c of cs) { b.set(c, o); o += c.length; } await V.addLayer(L, b.buffer); early.delete(L); if (!early.size && parent !== window) parent.postMessage({ claro: 'seen' }, location.origin);
 }
 const queue = [...ORDER]; await Promise.all([0, 1, 2].map(async () => { while (queue.length) { const L = queue.shift(); try { await load(L); } catch { try { await load(L); } catch (e) { bad.push(LN[L]); console.error(L, e); } } } }));
 if (bad.length) $('loadT').textContent = `Could not load: ${bad.join(', ')}. Reload the page to try again.`; else $('load').remove();
@@ -521,4 +547,12 @@ function follow(h) {
   if (k === 'condition' && COND.some(c => c.id === v)) { tab = 'explain'; condition(v); tabsUI(); }
 }
 follow(location.hash); addEventListener('hashchange', () => follow(location.hash));
+addEventListener('message', e => {
+  if (e.origin !== location.origin || e.source !== parent) return; const d = e.data || {}; if (d.claro !== 'do') return;
+  if (d.tab === 'learn') { if (quiz) endQuiz(0, 1); if (pen.on) pen.set(false); if (mi) leaveMicro(1); if (S.cond) showAll(); openPanel('learn'); }
+  if (d.tab === 'body') { if (quiz) { endQuiz(0, 1); home(); } if (pen.on) pen.set(false); if (tab === 'learn' || !$('panel').hidden) { tab = ''; $('panel').hidden = true; tabsUI(); } if (d.again) { leaveMicro(1); $('bReset').click(); } V.size(); }
+  if (d.go) { if (quiz) endQuiz(0, 1); tab = ''; $('panel').hidden = true; tabsUI(); V.size(); follow(d.go); }
+  if (d.pen != null) pen.set(d.pen); if (d.visit != null) { visitPad = d.visit; $('app').classList.toggle('visit', !!visitPad); later(); }
+});
+if (parent !== window) parent.postMessage({ claro: 'ready' }, location.origin);
 window.__ready = true; window.__app = { enterMicro, MICRO, get mi() { return mi; }, pickMicro, V, condition, select, keysOf, get S() { return S; }, get vis() { return vis; }, COND, P, tap: k => quizTap(k) };

@@ -56,12 +56,12 @@ export function createViewer(canvas, parts, trouble = () => {}) {
       ${clipF}
       if(pass>1.5){float k=vK+1.; gl_FragColor=vec4(mod(k,256.)/255.,floor(k/256.)/255.,0.,1.); return;}
       vec3 V=normalize(cameraPosition-vP), N=normalize(vN); float fl=floor(vS.g*255.+.5);
-      vec3 mint=vec3(.30,.95,.80), c=vC*(.93+.14*h(vec3(vK,3.,7.)));
+      vec3 mint=vec3(.08,.80,.62), c=vC*(.93+.14*h(vec3(vK,3.,7.)));
       if(fl>.5&&fl<1.5) c=mix(c,mint,.62+.3*pulse); else if(fl>2.5&&fl<3.5) c=mix(c,vec3(.25,.85,.5),.8); else if(fl>3.5) c=mix(c,vec3(1.,.25,.2),.8);
       bool back=dot(N,V)<0.;
       if(pass>.5){ // see-through shell
         float e=1.-abs(dot(N,V)); float a=.045+.5*e*e*e; if(fl>.5) a=.16+.6*e*e;
-        gl_FragColor=vec4(mix(c,vec3(.8,.97,.95),fl>.5?0.:.45),a); return;
+        a=.06+.42*e*e; if(fl>.5) a=.3+.6*e; gl_FragColor=vec4(fl>.5?c:mix(c*.72,vec3(.42,.49,.58),.72),a); return;
       }
       if(back){ if(clipOn>.5){gl_FragColor=vec4(c*.72+.05,1.);return;} N=-N; }
       vec3 R=normalize(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])), Up=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
@@ -70,7 +70,7 @@ export function createViewer(canvas, parts, trouble = () => {}) {
       float gr=ns(vP*vec3(420.,110.,420.))*.6+ns(vP*900.)*.4;
       c*=.88+.22*gr;
       vec3 o=c*(.26+.20*sky+.78*d)+vec3(1.,.97,.92)*pow(max(dot(N,H),0.),38.)*.16;
-      o*=1.-.38*f*f; o+=vec3(.35,.75,.72)*pow(f,4.)*.22;
+      o*=1.-.38*f*f; o*=1.-.18*pow(f,3.);
       if(fl>.5) o+=c*.22;
       gl_FragColor=vec4(pow(o,vec3(.92)),1.);
     }`;
@@ -174,7 +174,7 @@ export function createViewer(canvas, parts, trouble = () => {}) {
     const sz = [0, 1, 2].map(i => box[1][i] - box[0][i]);
     const v = dir ? new THREE.Vector3(...dir).normalize() : cam.position.clone().sub(ctl.target).normalize();
     const w = Math.abs(v.z) * sz[0] + Math.abs(v.x) * sz[2], h = sz[1] + Math.abs(v.y) * sz[2], tan = Math.tan(cam.fov * Math.PI / 360);
-    const pad = Math.min(.55, (padFn?.() || 0) / H); // keep clear of the card at the bottom
+    const pad = Math.min(.62, (padFn?.() || 0) / H); // keep clear of the card at the bottom
     const dist = Math.max(.1, Math.max(h / 2 / tan / (1 - pad), w / 2 / tan / cam.aspect, .02 / tan) * grow + Math.max(...sz) * .25); c.y -= pad * dist * tan * Math.sqrt(1 - Math.min(.99, v.y * v.y));
     const s0 = new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)), s1 = new THREE.Spherical().setFromVector3(v.multiplyScalar(dist)); s1.makeSafe();
     while (s1.theta - s0.theta > Math.PI) s1.theta -= 2 * Math.PI; while (s1.theta - s0.theta < -Math.PI) s1.theta += 2 * Math.PI;
