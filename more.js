@@ -48,12 +48,12 @@
       y -= 8; T('Lab report summary', L, 18, 1); const dt = 'Date of test: ' + (d.date || 'not on the report'); T(dt, L + W - wid(dt, 10.5), 10.5, 0); y -= 19;
       T('Patient name: ______________________________', L, 10.5, 0); const ag = [d.rep.age !== '' && d.rep.age != null && 'Age ' + d.rep.age, { F: 'Female', M: 'Male' }[d.rep.sex]].filter(Boolean).join(', ') || 'Age and sex: not on the report'; T(ag, L + W - wid(ag, 10.5), 10.5, 0); y -= 15;
       if (d.R.length) para(d.R.length + ' results: ' + [out.length + ' outside range', fine.length + ' in range', ask.length && ask.length + ' not confirmed', rest.length && rest.length + ' without a range to compare'].filter(Boolean).join(', ') + '.', z, 1);
-      if (out.some(o => o.crit)) para('At or past published adult critical limits: ' + out.filter(o => o.crit).map(o => o.name + ' ' + o.v + ' ' + o.u).join('; ') + '.', z + .5, 1, red);
+      if (out.some(o => o.crit)) para('Far outside range: ' + out.filter(o => o.crit).map(o => o.name + ' ' + o.v + ' ' + o.u).join('; ') + '.', z + .5, 1, red);
       if (d.R.length) {
         head('Outside range'); if (!out.length) para('None.', z);
         else { const X = [L, L + 172, L + 268, L + 362, L + 432], w = [166, 92, 90, 66, 92]; ['Test', 'Result', 'Range', 'Status', 'Earlier result'].forEach((t, i) => P.push({ t, x: X[i], y, z: z - 1, b: 1, c: soft })); y -= z * 1.4;
           const show = out.slice(0, cap); if (show.length < out.length) cut.push(out.length - show.length + ' more results outside range');
-          show.forEach(o => { const c = [wrap(o.name, z, w[0], 1), wrap(o.v + ' ' + (o.u || ''), z, w[1], 1), wrap(o.rg ? o.rt + (o.src === 'gen' ? ' (general)' : '') : 'none', z, w[2]), wrap(o.crit ? 'Critical ' + o.crit : o.st === 'high' ? 'High' : o.st === 'low' ? 'Low' : 'Flagged', z, w[3], 1), wrap(d.prev(o) || '', z - .5, w[4])], n = Math.max(...c.map(x => x.length)); c.forEach((x, i) => x.forEach((l, j) => P.push({ t: l, x: X[i], y: y - j * z * 1.2, z: i === 4 ? z - .5 : z, b: i < 2 || i === 3, c: i === 3 ? red : ink }))); y -= n * z * 1.2 + 2; P.push({ x: L, y: y + z * .62, w: W, h: .5, c: line }); y -= 2.5; }); }
+          show.forEach(o => { const c = [wrap(o.name, z, w[0], 1), wrap(o.v + ' ' + (o.u || ''), z, w[1], 1), wrap(o.rg ? o.rt + (o.src === 'gen' ? ' (general)' : '') : 'none', z, w[2]), wrap(o.crit ? 'Far ' + o.crit : o.st === 'high' ? 'High' : o.st === 'low' ? 'Low' : 'Flagged', z, w[3], 1), wrap(d.prev(o) || '', z - .5, w[4])], n = Math.max(...c.map(x => x.length)); c.forEach((x, i) => x.forEach((l, j) => P.push({ t: l, x: X[i], y: y - j * z * 1.2, z: i === 4 ? z - .5 : z, b: i < 2 || i === 3, c: i === 3 ? red : ink }))); y -= n * z * 1.2 + 2; P.push({ x: L, y: y + z * .62, w: W, h: .5, c: line }); y -= 2.5; }); }
       }
       if (d.finds.length) { head('Findings in the written report'); ab.slice(0, 10).forEach(f => para('- ' + f.q, z)); if (ab.length > 10) cut.push(ab.length - 10 + ' more findings'); if (!ab.length) para('Nothing marked to discuss.', z); if (okf.length) para('Described as normal: ' + okf.length + ' statement' + (okf.length > 1 ? 's' : '') + '.', z, 0, soft); }
       if (ask.length) { head('Not confirmed'); para('The app was not sure of these numbers. Check them on the original: ' + ask.map(o => o.name + ' ' + o.v + ' ' + o.u).join('; ') + '.', z); }
@@ -68,7 +68,7 @@
     /* Still too long: the small-print lists go past the page, so say so rather than hide it */
     const over = r.y <= F0 + 12; if (over) { r.P = r.P.filter(o => o.y > F0 + 14); r.cut.push('some lines'); }
     if (r.cut.length) r.P.push({ t: 'Did not fit on this page: ' + r.cut.join(', ') + '. See the original report.', x: L, y: F0 + 3, z: 8.5, b: 1, c: red });
-    r.P.push({ x: L, y: F0 - 6, w: W, h: .8, c: line }); ['Read from the patient\'s own copy by Claro. Check every number against the original report before using it.', 'High and low use the range printed by the lab. "General" means an adult range from the ABIM list. No clinician has reviewed this app.'].forEach((t, i) => r.P.push({ t, x: L, y: F0 - 18 - i * 11, z: 8, b: 0, c: soft }));
+    r.P.push({ x: L, y: F0 - 6, w: W, h: .8, c: line }); ['Read from the patient\'s own copy by Claro. Check every number against the original report before using it.', 'High and low use only the range printed on the report. For information only. Not medical advice or a diagnosis.'].forEach((t, i) => r.P.push({ t, x: L, y: F0 - 18 - i * 11, z: 8, b: 0, c: soft }));
     return { text: pdfFile(r.P, 'Lab report summary'), cut: r.cut, size: z };
   };
   Object.assign(RX, { compare, pairCheck, doctorPdf });
