@@ -10,12 +10,13 @@ const low = s => s.toLowerCase();
 const norm = s => low(s).replace(/oesoph/g, 'esoph').replace(/coeliac/g, 'celiac').replace(/caec/g, 'cec').replace(/haem/g, 'hem').replace(/peroneal|peroneus/g, 'fibular').replace(/[^a-z0-9]+/g, ' ').trim();
 
 // ---------- atlas ----------
+const Q = new URL(import.meta.url).search; // same stamp on every file, so an update never mixes old and new
 // says plainly what went wrong instead of waiting forever
 const fail = t => { $('loadT').textContent = t; $('loadB').parentElement.hidden = true; $('load').style.cssText = 'inset:0;display:grid;place-content:center;font-size:17px;max-width:340px;margin:auto'; ['rail', 'peel', 'sys', 'tabs'].forEach(i => { $(i).style.display = 'none'; }); throw Error(t); };
 if ($('toClaro')) $('toClaro').onclick = () => { if (parent !== window) parent.postMessage('claro:close-body', location.origin); else location.href = '../'; };
 { const g = document.createElement('canvas').getContext('webgl2'); if (!g) fail('This browser cannot show 3D right now. Turn on hardware acceleration, or open this page in an up to date Chrome, Safari or Edge.'); g.getExtension('WEBGL_lose_context')?.loseContext(); }
 $('loadT').textContent = 'Opening the atlas';
-const atlas = await fetch('atlas.json').then(r => r.ok ? r.json() : Promise.reject()).catch(() => fail('The body could not be loaded. Check your connection, then open it again.'));
+const atlas = await fetch('atlas.json' + Q).then(r => r.ok ? r.json() : Promise.reject()).catch(() => fail('The body could not be loaded. Check your connection, then open it again.'));
 const P = atlas.parts, G = atlas.groups, LM = atlas.landmarks;
 const byName = new Map(); P.forEach((p, i) => { if (p.L === 'attach') return; if (!byName.has(p.n)) byName.set(p.n, []); byName.get(p.n).push(i); });
 const DRAPE = P.findIndex(p => p.n === 'Privacy drape') * 2; byName.delete('Privacy drape');
@@ -284,7 +285,7 @@ function picture() { // current view with labels, drawing and explanation
 }
 
 // ---------- written information ----------
-const cache = {}; const info = async L => cache[L] ??= fetch(`info/${L === 'attach' ? 'muscle' : L}.json`).then(r => r.json()).catch(() => ({}));
+const cache = {}; const info = async L => cache[L] ??= fetch(`info/${L === 'attach' ? 'muscle' : L}.json${Q}`).then(r => r.json()).catch(() => ({}));
 const clean = s => esc(s.trim());
 const acc = (a, open) => a.map(([h, t], i) => `<details ${open && !i ? 'open' : ''}><summary>${esc(h)}</summary><p>${clean(t)}</p></details>`).join('');
 const first = (t, n) => { const m = t.replace(/\n/g, ' ').match(/[^.]+\.(?=\s|$)/g) || [t]; let o = ''; for (const s of m) { if (o && (o + s).length > n) break; o += s; } return o.trim(); };
@@ -499,7 +500,7 @@ apply(); V.size(); V.setView({ p: [.55, 1.0, 4.1], t: [0, .88, 0] }); V.flyTo(RB
 const ORDER = ['bone', 'muscle', 'artery', 'vein', 'nerve', 'heart', 'resp', 'digest', 'urinary', 'brain', 'joint', 'endo', 'repro', 'sense', 'bursa', 'skin', 'fascia', 'attach', 'lymph', 'serous', 'liverseg'];
 let got = 0; const TOTAL = atlas.bytes; const bad = [];
 async function load(L) {
-  const r = await fetch(`models/${L}.glb`); if (!r.ok) throw Error(r.status); const rd = r.body.getReader(), cs = []; let n = 0;
+  const r = await fetch(`models/${L}.glb${Q}`); if (!r.ok) throw Error(r.status); const rd = r.body.getReader(), cs = []; let n = 0;
   for (;;) { const { done, value } = await rd.read(); if (done) break; cs.push(value); n += value.length; got += value.length; $('loadB').style.width = Math.min(100, got / TOTAL * 100) + '%'; $('loadT').textContent = `Loading ${low(LN[L])}, ${Math.min(100, Math.round(got / TOTAL * 100))}%`; }
   const b = new Uint8Array(n); let o = 0; for (const c of cs) { b.set(c, o); o += c.length; } await V.addLayer(L, b.buffer);
 }
