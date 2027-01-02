@@ -39,3 +39,6 @@ Model: BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 Japan
 ## X-ray
 
 The X-ray page shows a person's own picture with zoom, brightness and contrast, explains the parts of a healthy X-ray on a calculated see-through model, and puts the written report into plain words. It does not analyse the picture. Ribs, spine, shoulders and hand are simplified shapes. Pictures stay on the device.
+
+## Information only
+Claro repeats the report, says what each test measures and teaches anatomy. Do not add causes, conditions, treatment or lifestyle advice, medicine checks, suggested tests, risk scores or ranges the report did not print.
