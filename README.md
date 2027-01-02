@@ -42,3 +42,5 @@ The X-ray page shows a person's own picture with zoom, brightness and contrast, 
 
 ## Information only
 Claro repeats the report, says what each test measures and teaches anatomy. Do not add causes, conditions, treatment or lifestyle advice, medicine checks, suggested tests, risk scores or ranges the report did not print.
+
+Report pictures (`art/<organ>.webp`, `art/o-*.webp`, `art/m-*.webp`, `art/base.webp`) are renders of the Z-Anatomy model in `anatomy/` (CC BY-SA). Tapping an organ in a report opens the live model through `Explore.see()` in `shell.js`.

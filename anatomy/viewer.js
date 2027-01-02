@@ -32,7 +32,9 @@ export function createViewer(canvas, parts, trouble = () => {}) {
       off.set([c[0] * (s ? -1 : 1) * 1.5 * g, (c[1] - .95) * .45, (c[2] + .01) * 3 * g, 0], k);
     }
   });
-  oTex.needsUpdate = true;
+  oTex.needsUpdate = true; const off0 = off.slice();
+  // pull one organ apart around its own middle, with everything else left in place
+  const around = (ks, mid) => { if (!ks) off.set(off0); else { off.fill(0); for (const k of ks) { const p = parts[k >> 1], f = p.m && k & 1 ? -1 : 1, c = p.a.map((x, j) => (x + p.b[j]) / 2); c[0] *= f; off.set([0, 1, 2].map(j => (c[j] - mid[j]) * 1.7).concat(0), k * 4); } } oTex.needsUpdate = true; };
 
   const U = { st: { value: sTex }, of: { value: oTex }, ex: { value: 0 }, clip: { value: new THREE.Vector4(0, 0, 0, 1e3) }, clipOn: { value: 0 }, pulse: { value: 0 } };
   const vert = `
@@ -212,7 +214,7 @@ export function createViewer(canvas, parts, trouble = () => {}) {
   return { turn, fitMicro: () => mic?.fit(), set pad(f) { padFn = f; }, enterMicro, leaveMicro, glow, addLayer, setState, setMarks, flyTo, pick, ids, project, draw, render, view, setView, ctl, onMove, size,
     get w() { return W; }, get h() { return H; }, get dir() { return cam.position.clone().sub(ctl.target).normalize().toArray(); },
     pulse: ms => { if (!calm) pulseEnd = performance.now() + ms; draw(); },
-    explode: x => { U.ex.value = x; draw(); },
+    around, explode: x => { U.ex.value = x; draw(); },
     clip: (n, d) => { U.clipOn.value = n ? 1 : 0; if (n) U.clip.value.set(n[0], n[1], n[2], d); draw(); },
     stopFly: () => { fly = null; }, get flying() { return !!fly; } };
 }

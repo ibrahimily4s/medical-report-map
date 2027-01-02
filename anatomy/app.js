@@ -97,7 +97,7 @@ function apply() {
   const cd = COND.find(x => x.id === S.cond);
   c.textContent = S.iso ? (cd ? cd.t : S.iso.n ? S.iso.n : `${sel.length && sel.every(k => S.iso.k.includes(k)) ? title(sel) : `Showing ${S.iso.k.length} chosen`}`) + ' \u00d7' : S.sys ? SYSTEMS.find(y => y[0] === S.sys)[1] + ' \u00d7' : h ? `${h} hidden \u00d7 Show all` : REG.find(r => r[0] === S.reg)[1] + ' \u00d7';
   document.querySelectorAll('#sysC button').forEach(b => b.setAttribute('aria-pressed', b.dataset.y === (S.sys || '') && !S.iso && !mi));
-  card(); deepBar(); tell(); if (tab === 'layers') layerStates(); later();
+  card(); deepBar(); tell(); part(); if (tab === 'layers') layerStates(); later();
 }
 const showAll = () => { if (!S.sys && !S.reg && S.split === false && S.peel[0] === 2) { S = START(); home(); }
   push(); lmFor = -1; S.iso = null; S.hid = []; S.reg = ''; S.cond = ''; marks = []; flags.clear(); apply(); };
@@ -112,7 +112,7 @@ function enterMicro(id, i = -1) {
   $('loadT') && 0; V.enterMicro(d); V.glow(i); paintMicro(); V.fitMicro(); if (tab === 'info') microPanel();
 }
 function leaveMicro(quiet) { if (!mi) return; mi = null; $('app').classList.remove('mic'); V.leaveMicro(); V.size(); if (tab === 'info') { tab = ''; if (!wide.matches) $('panel').hidden = true; tabsUI(); } if (!quiet) apply(); }
-function pickMicro(i) { mi.i = i === mi.i ? -1 : i; V.glow(mi.i); paintMicro(); if (tab === 'info' && !$('panel').hidden) microPanel(); }
+function pickMicro(i) { mi.i = i === mi.i ? -1 : i; part(); V.glow(mi.i); paintMicro(); if (tab === 'info' && !$('panel').hidden) microPanel(); }
 function paintMicro() {
   const c = $('chip'); c.hidden = false; c.textContent = mi.d.t + ' \u00d7'; $('deep').hidden = true; card(); later();
 }
@@ -509,6 +509,13 @@ function learnPanel() {
   <button class="big" data-learn="quiz" style="background:#dfe6ff"><img src="../art/x-bust.webp" alt="" style="right:-4px;top:12px;width:190px;height:226px"><b>Quiz</b><span>Name it or find it</span></button>`;
 }
 // talks to the page around it: which bar to show, and whether the home view is untouched
+let lastPart = '';
+async function part() {
+  if (!visitPad || parent === window) return; let q = null;
+  if (mi) { const x = partsOf(mi.d)[mi.i]; q = x && [x[0], x[2]]; }
+  else if (sel.length) { const my = sel, p = P[sel[0] >> 1], one = new Set(sel.map(k => P[k >> 1].n)).size === 1; if (one) { const d = PLAIN[p.n] ? null : (await info(p.L))[p.n]; if (my !== sel) return; q = [title(sel), PLAIN[p.n] || (d?.[0] ? first(d[0], 220) : '') || LN[p.L]]; } }
+  const k = JSON.stringify(q); if (k === lastPart) return; lastPart = k; parent.postMessage({ claro: 'part', part: q }, location.origin);
+}
 let lastTell = '', near = false, far = 0; // zoomed in by hand: the name steps aside
 const gap0 = () => V.ctl.object.position.distanceTo(V.ctl.target);
 V.ctl.addEventListener('start', () => { far = Math.max(far, gap0()); }); V.ctl.addEventListener('change', () => { if (!far) return; const n = gap0() < far * .85; if (n !== near) { near = n; tell(); } });
@@ -534,13 +541,18 @@ if (bad.length) $('loadT').textContent = `Could not load: ${bad.join(', ')}. Rel
 
 // ---------- links from the rest of Claro: #organ-liver, #system-nervous, #micro-alveoli, #condition-acl ----------
 const ORGANS = { liver: ['Liver'], gallbladder: ['Gallbladder', 'Bile duct'], pancreas: ['Pancreas'], spleen: ['Spleen'], stomach: ['Stomach'], thyroid: ['Thyroid gland'], bladder: ['Urinary bladder'], prostate: ['Prostate'], kidneys: ['Kidney', 'Ureter', 'Renal pelvis'], bowel: ['Jejunum', 'Duodenum', 'Ascending colon', 'Transverse colon', 'Descending colon', 'Sigmoid colon', 'Vermiform appendix'] };
-const TO = { lungs: 'system-respiratory', vessels: 'system-cardio', bones: 'system-skeletal', joints: 'system-skeletal', marrow: 'micro-blood', uterus: 'micro-female' };
+const TO = { lungs: 'system-respiratory', vessels: 'system-cardio', bones: 'system-skeletal', uterus: 'micro-female' };
+Object.assign(ORGANS, { coronary: ['Left coronary artery', 'Right coronary artery'], marrow: ['Hip bone', 'Sacrum', 'Body of sternum', 'Manubrium of sternum', 'Vertebra L1', 'Vertebra L2', 'Vertebra L3', 'Vertebra L4', 'Vertebra L5'], joints: ['Articular capsule of glenohumeral joint', 'Articular capsule of elbow joint', 'Articular capsule of hip joint', 'Articular capsule of knee joint'] });
+const NAMED = { kidneys: 'Kidneys and ureters', bowel: 'Bowel', coronary: 'Coronary arteries', marrow: 'Where blood is made', joints: 'Main joints' };
+const HEARTV = ['Left coronary artery', 'Right coronary artery', 'Ascending aorta', 'Arch of aorta', 'Pulmonary trunk', 'Superior vena cava'];
+const MAIN = { kidneys: ['Kidney'], gallbladder: ['Gallbladder'] }, NEAR = { kidneys: 1.5, marrow: 1.25, joints: 1.1, thyroid: 2.4, prostate: 3, bladder: 1.9, gallbladder: 2, bowel: 1.25 };
+const frame = (v, ks) => { const q = MAIN[v] ? MAIN[v].flatMap(n => keysOf(n)) : ks; V.flyTo(boxOf(q), v === 'kidneys' || v === 'marrow' ? [.1, .05, 1] : faceDir(q), NEAR[v] || 1.45); };
 function follow(h) {
   const m = /^#?(organ|system|micro|condition)-([a-z-]+)$/.exec(h || ''); if (!m) return; let [, k, v] = m;
   if (k === 'organ') {
     if (TO[v]) return follow(TO[v]);
-    if (v === 'heart' || v === 'brain') { selName = v === 'heart' ? 'Heart' : 'Brain and spinal cord'; goTo(P.flatMap((p, i) => p.L === v && !WIRE.test(p.n) ? (p.m ? [i * 2, i * 2 + 1] : [i * 2]) : [])); sel = []; return apply(); }
-    const ns = ORGANS[v]; if (!ns) return; selName = { kidneys: 'Kidneys and ureters', bowel: 'Bowel' }[v] || ns[0]; goTo(ns.flatMap(n => keysOf(n))); if (ns.length > 1) { sel = []; apply(); } return;
+    if (v === 'heart' || v === 'brain') { selName = v === 'heart' ? 'Heart' : 'Brain and spinal cord'; goTo(P.flatMap((p, i) => p.L === v && !WIRE.test(p.n) ? (p.m ? [i * 2, i * 2 + 1] : [i * 2]) : []).concat(v === 'heart' ? HEARTV.flatMap(n => keysOf(n)) : [])); sel = []; apply(); return frame(v, S.iso.k.filter(k => v === 'heart' || P[k >> 1].a[1] > 1.48)); }
+    const ns = ORGANS[v]; if (!ns) return; selName = NAMED[v] || ns[0]; const ks = ns.flatMap(n => keysOf(n)); goTo(ks); S.iso.n = selName; sel = []; apply(); return frame(v, ks);
   }
   if (k === 'system') return $('sysC').querySelector(`[data-y="${v}"]`)?.click();
   if (k === 'micro' && MICRO.some(d => d.id === v)) return enterMicro(v);
@@ -552,6 +564,12 @@ addEventListener('message', e => {
   if (d.tab === 'learn') { if (quiz) endQuiz(0, 1); if (pen.on) pen.set(false); if (mi) leaveMicro(1); if (S.cond) showAll(); openPanel('learn'); }
   if (d.tab === 'body') { if (quiz) { endQuiz(0, 1); home(); } if (pen.on) pen.set(false); if (tab === 'learn' || !$('panel').hidden) { tab = ''; $('panel').hidden = true; tabsUI(); } if (d.again) { leaveMicro(1); $('bReset').click(); } V.size(); }
   if (d.go) { if (quiz) endQuiz(0, 1); tab = ''; $('panel').hidden = true; tabsUI(); V.size(); follow(d.go); }
+  if (d.go && (T.exp || T.clip)) { V.around(null); T.exp = 0; T.clip = ''; tools(); apply(); }
+  if (d.labels != null && d.labels !== labels) $('bLabels').click();
+  if (d.exp != null) {
+    const ks = S.iso?.k; if (d.exp && ks) { const b = boxOf(ks), m = b[0].map((x, j) => (x + b[1][j]) / 2); V.around(ks, m); V.flyTo(b.map(c => c.map((x, j) => m[j] + (x - m[j]) * 1.75)), faceDir(ks), 1.25); } else V.around(null);
+    T.exp = d.exp; tools(); apply(); later(); if (!d.exp && ks && visitPad) V.flyTo(boxOf(ks), faceDir(ks), 1.45);
+  }
   if (d.pen != null) pen.set(d.pen); if (d.visit != null) { visitPad = d.visit; $('app').classList.toggle('visit', !!visitPad); later(); }
 });
 if (parent !== window) parent.postMessage({ claro: 'ready' }, location.origin);
