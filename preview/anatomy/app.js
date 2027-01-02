@@ -1,6 +1,6 @@
-import { LAYERS, SYSTEMS, PEEL, SYN, PLAIN, MUS, COND } from './data.js?b1798898304';
-import { createViewer, FLAG } from './viewer.js?b1798898304';
-import { MICRO, partsOf } from './micro.js?b1798898304';
+import { LAYERS, SYSTEMS, PEEL, SYN, PLAIN, MUS, COND } from './data.js?b1798898936';
+import { createViewer, FLAG } from './viewer.js?b1798898936';
+import { MICRO, partsOf } from './micro.js?b1798898936';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -404,7 +404,7 @@ function condition(id, sd = S.csd || 'l') {
   const m = sd === 'r' && !c.mid ? -1 : 1; V.flyTo(boxOf(sideKeys(c.z, c, sd)), [c.v[0] * m, c.v[1], c.v[2]], c.grow || 1.15, 900);
   const paired = !c.mid && c.id !== 'disc' ? 1 : c.id === 'disc';
   tab = 'explain'; $('panel').hidden = false; $('panel').innerHTML = `<button class="link" id="bk">All conditions</button><h2>${esc(c.t)}</h2>${paired ? `<div class="seg" role="group" aria-label="Side"><button data-sd="l" aria-pressed="${sd === 'l'}">Left side</button><button data-sd="r" aria-pressed="${sd === 'r'}">Right side</button></div>` : ''}
-  <h3>What is happening</h3><p style="font-size:18px">${esc(c.w)}</p><h3>What it can feel like</h3><p>${esc(c.s)}</p><h3>What usually helps</h3><p>${esc(c.r)}</p>${c.u ? `<div class="urgent"><b>Get help fast</b>${esc(c.u)}</div>` : ''}
+  <h3>What is happening</h3><p style="font-size:18px">${esc(c.w)}</p><h3>What it can feel like</h3><p>${esc(c.s)}</p><p class="note" style="margin-top:16px">General information. Your doctor can tell you what applies to you.</p>${c.u ? `<div class="urgent"><b>Get help fast</b>${esc(c.u)}</div>` : ''}
   ${detail ? `<h3>Clinical note</h3><p>${esc(c.d)}</p>` : ''}<h3>Structures in this view</h3><div class="chips" style="flex-wrap:wrap">${[...c.f, ...c.c].map(n => `<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>${canTalk ? '<button class="btn" id="say">Read aloud</button>' : ''}<p class="note" style="margin-top:12px">General education, not a diagnosis. Not yet reviewed by a clinician. The glow and colored markers are illustrations, not a scan of this patient.</p>`;
   $('panel').scrollTop = 0; tabsUI(); $('bk').onclick = () => { S.cond = ''; speechSynthesis?.cancel?.(); showAll(); panel('explain'); };
   $('panel').querySelectorAll('[data-sd]').forEach(b => { b.onclick = () => condition(id, b.dataset.sd); }); $('say') && ($('say').onclick = () => say([c.w, c.s, c.r].join(' ')));

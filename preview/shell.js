@@ -34,15 +34,15 @@
   function step(i) {
     const L = visit.L, x = L[i], E = window.ClaroApp.E; visit.i = i; tell({ pen: false }); $('visitP').hidden = i >= L.length; C.scrollTop = 0;
     if (i >= L.length) {
-      const q = window.ClaroApp.plan.flatMap(p => (p.ask || p.q || []).slice(0, 1)).slice(0, 4); $('visitN').textContent = 'Summary';
-      C.innerHTML = '<h2>What we talked about</h2><ul>' + L.map(x => '<li><b>' + E(x.lead ? x.lead.name + ' ' + window.ClaroApp.ND(x.lead.v) + ' ' + x.lead.u : x.tab) + '</b><br>' + E(x.head) + '</li>').join('') + '</ul>' + (q.length ? '<h3>Questions to ask</h3><ul>' + q.map(t => '<li>' + E(t) + '</li>').join('') + '</ul>' : '') + '<p class="s">For learning, not a diagnosis.</p><div class="f"><button class="b" data-v="-1">Back</button>' + (window.ClaroApp.canPdf() ? '<button class="b" data-v="pdf">Save PDF</button>' : '') + '<button class="b p" data-v="end">Done</button></div>'; return size();
+      const q = window.ClaroApp.qs.slice(0, 5); $('visitN').textContent = 'Summary';
+      C.innerHTML = '<h2>What we talked about</h2><ul>' + L.map(x => '<li><b>' + E(x.lead ? x.lead.name + ' ' + window.ClaroApp.ND(x.lead.v) + ' ' + x.lead.u : x.tab) + '</b><br>' + E(x.head) + '</li>').join('') + '</ul>' + (q.length ? '<h3>Questions to ask</h3><ul>' + q.map(t => '<li>' + E(t) + '</li>').join('') + '</ul>' : '') + '<p class="s">For information only. Not medical advice or a diagnosis.</p><div class="f"><button class="b" data-v="-1">Back</button>' + (window.ClaroApp.canPdf() ? '<button class="b" data-v="pdf">Save PDF</button>' : '') + '<button class="b p" data-v="end">Done</button></div>'; return size();
     }
     const o = x.lead, k = organ(x); $('visitN').textContent = (i + 1) + ' of ' + L.length;
-    C.innerHTML = (o ? '<div class="n' + (window.ClaroApp.ND(o.v).length > 6 ? ' sm' : '') + '"><b>' + E(window.ClaroApp.ND(o.v)) + '</b><span>' + E(o.u) + '</span></div><p class="s">' + E(o.name) + (o.rg ? '. Usual is ' + E(window.ClaroApp.rt(o.rt)).replace(/^&#60;\s*/, 'under ').replace(/^&#62;\s*/, 'over ') : '') + '</p>' : '') + '<h2>' + E(x.head) + '</h2><p>' + E(say(x)) + '</p><div class="f">' + (i ? '<button class="b" data-v="-1">Back</button>' : '') + '<button class="b p" data-v="1">' + (i + 1 < L.length ? 'Next' : 'Summary') + '</button></div>';
+    C.innerHTML = (o ? '<div class="n' + (window.ClaroApp.ND(o.v).length > 6 ? ' sm' : '') + '"><b>' + E(window.ClaroApp.ND(o.v)) + '</b><span>' + E(o.u) + '</span></div><p class="s">' + E(o.name) + (o.rg ? '. Report range: ' + E(window.ClaroApp.rt(o.rt)).replace(/^&#60;\s*/, 'under ').replace(/^&#62;\s*/, 'over ') : '') + '</p>' : '') + '<h2>' + E(x.head) + '</h2><p>' + E(say(x)) + '</p><div class="f">' + (i ? '<button class="b" data-v="-1">Back</button>' : '') + '<button class="b p" data-v="1">' + (i + 1 < L.length ? 'Next' : 'Summary') + '</button></div>';
     size(); if (k) tell({ go: 'organ-' + k });
   }
   // the story text talks about its own picture, so a visit uses the plain meaning of the test instead
-  const say = x => { const o = x.lead, c = o && RX.C[o.k], t = c && (o.st === 'low' ? c[7] : c[6]); return !o || x.crit || !c || !t ? short(x.text) : (o.what ? o.what + ' ' : '') + 'A ' + (o.st === 'low' ? 'low' : 'high') + ' result ' + t; };
+  const say = x => x.lead ? x.text : short(x.text);
   const short = t => { const m = String(t || '').match(/[^.]+\.(?=\s|$)/g) || [t || '']; return m.slice(0, 2).join('').trim(); };
   const start = () => { const L = window.ClaroApp.cards; if (!L.length) return; visit = { L, i: 0 }; $('visitT').hidden = C.hidden = false; tab = 'body'; paint(); step(0); };
   const end = quiet => { visit = null; $('visitT').hidden = C.hidden = true; tell({ pen: false }); tell({ visit: 0 }); tell({ tab: 'body', again: true }); if (!quiet) { tab = 'report'; paint(); } };
