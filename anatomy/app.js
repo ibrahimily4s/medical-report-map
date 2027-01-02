@@ -241,8 +241,8 @@ const TURN = [[0, .06, 1], [1, .06, 0], [0, .06, -1], [-1, .06, 0]];
 $('bTurn').onclick = () => { const d = V.dir; let b = 0, m = -9; TURN.forEach((t, i) => { const q = t[0] * d[0] + t[2] * d[2]; if (q > m) { m = q; b = i; } }); V.turn(TURN[(b + 1) % 4]); };
 $('bUndo').onclick = () => { if (mi) return leaveMicro(); if (!undo.length) return; S = JSON.parse(undo.pop()); if (!S.cond) marks = []; else marks = condMarks(COND.find(c => c.id === S.cond), S.csd); apply(); };
 $('bReset').onclick = () => { if (mi) { mi.i = -1; V.enterMicro(mi.d); paintMicro(); return V.fitMicro(); } push(); S = START(); sel = []; lmFor = -1; marks = []; flags.clear(); T.clip = ''; T.exp = 0; tools(); apply(); home(); if (tab === 'tools' || tab === 'layers' || tab === 'explain') panel(tab); };
-const HOME = [[-.3, .36, -.1], [.3, 1.93, .1]]; // leaves room for the name above
-const home = () => (near = false, far = 0, setTimeout(tell), 0) || S.reg ? V.flyTo(RBOX[S.reg], [.12, .04, 1], 1.02) : V.flyTo(HOME, [.2, .03, 1], .92);
+const HOME = [[-.3, .36, -.1], [.3, 1.93, .1]]; const homeBox = () => { HOME[1][1] = 1.75 + Math.min(.42, Math.max(.18, .2 * 748 / Math.max(300, innerHeight - 96))); return HOME; }; // leaves room for the name above
+const home = () => (near = false, far = 0, setTimeout(tell), 0) || S.reg ? V.flyTo(RBOX[S.reg], [.12, .04, 1], 1.02) : V.flyTo(homeBox(), [.2, .03, 1], .92);
 $('peelR').onpointerdown = push;
 $('peelR').oninput = e => { const v = +e.target.value; if (S.split) S.peel[1] = v; else S.peel = [v, v]; S.iso = null; S.cond = ''; S.lay = {}; S.sys = ''; marks = []; apply(); };
 $('bSplit').onclick = () => change(s => { s.split = !s.split; if (s.sys) { s.sys = ''; s.lay = {}; } s.iso = null; s.cond = ''; marks = []; if (s.split) s.peel = [Math.min(s.peel[0], 2), Math.max(s.peel[1], 7)]; else s.peel[1] = s.peel[0]; });
@@ -528,7 +528,7 @@ $('mSimple').onclick = () => mode(false); $('mDetail').onclick = () => mode(true
 addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'Escape') select([]); if (e.key === 'h' && sel.length) $('card').querySelector('[data-a=hide]')?.click(); if (e.key === 'z') $('bUndo').click(); if (e.key === 'l') $('bLabels').click(); });
 
 // ---------- load the body, outside in, showing each layer as it lands ----------
-apply(); V.size(); V.setView({ p: [.55, 1.0, 4.1], t: [0, .88, 0] }); V.flyTo(HOME, [.2, .03, 1], .92, 1400);
+apply(); V.size(); V.setView({ p: [.55, 1.0, 4.1], t: [0, .88, 0] }); V.flyTo(homeBox(), [.2, .03, 1], .92, 1400);
 const ORDER = ['bone', 'muscle', 'artery', 'vein', 'nerve', 'heart', 'resp', 'digest', 'urinary', 'brain', 'joint', 'endo', 'repro', 'sense', 'bursa', 'skin', 'fascia', 'attach', 'lymph', 'serous', 'liverseg'];
 const early = new Set(['bone', 'muscle', 'joint', 'sense']); let got = 0; const TOTAL = atlas.bytes; const bad = [];
 async function load(L) {
